@@ -1,0 +1,6 @@
+# The image builds from sources: nothing compiled here, and nothing secret
+target
+.idea
+*.iml
+**/.env
+*.pem
