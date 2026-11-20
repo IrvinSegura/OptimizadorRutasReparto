@@ -1,0 +1,79 @@
+# What should wake someone up. Prometheus evaluates them; Grafana shows them under Alerting, and an Alertmanager
+# (on the VM) routes them to email or WhatsApp.
+groups:
+  - name: route-planner
+    rules:
+      - alert: ApiDown
+        expr: up{job="route-planner"} == 0
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: "La API no responde a Prometheus desde hace 2 minutos"
+
+      - alert: ServerErrors
+        # Share of requests answered 5xx; event streams are left out, they end in timeouts by design
+        expr: |
+          sum(rate(http_server_requests_seconds_count{job="route-planner", status=~"5..", uri!~".*/events"}[5m]))
+            / sum(rate(http_server_requests_seconds_count{job="route-planner", uri!~".*/events"}[5m])) > 0.02
+        for: 5m
+        labels: { severity: critical }
+        annotations:
+          summary: "Más del 2 % de las peticiones terminan en error 5xx"
+
+      - alert: SlowRequests
+        expr: |
+          histogram_quantile(0.95, sum by (le) (
+            rate(http_server_requests_seconds_bucket{job="route-planner", uri!~".*/events"}[5m]))) > 1
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "El 5 % más lento de las peticiones tarda más de 1 s"
+
+      - alert: DatabasePoolSaturated
+        expr: max(hikaricp_connections_pending{job="route-planner"}) > 0
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "Hay peticiones esperando una conexión a la base de datos"
+
+      - alert: HeapAlmostFull
+        expr: |
+          sum(jvm_memory_used_bytes{job="route-planner", area="heap"})
+            / sum(jvm_memory_max_bytes{job="route-planner", area="heap"} > 0) > 0.9
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "La memoria de la JVM está arriba del 90 %"
+
+      - alert: SolverStuck
+        # The longest optimization the panel allows is 10 minutes
+        expr: max(routeplanner_planning_solving{job="route-planner"}) > 0
+        for: 20m
+        labels: { severity: warning }
+        annotations:
+          summary: "Una optimización lleva más de 20 minutos corriendo"
+
+      - alert: SolverFailures
+        expr: sum(increase(routeplanner_planning_solves_total{job="route-planner", outcome="failed"}[30m])) > 2
+        labels: { severity: warning }
+        annotations:
+          summary: "Varias optimizaciones fallaron en la última media hora"
+
+      - alert: NoticesFailing
+        # Notices given up on: wrong numbers happen, a burst means WhatsApp or SMTP is down or a template was rejected
+        expr: sum by (channel) (increase(routeplanner_notices_total{job="route-planner", outcome="failed"}[15m])) > 5
+        labels: { severity: warning }
+        annotations:
+          summary: "Muchos avisos por {{ $labels.channel }} fallaron en 15 minutos"
+
+      - alert: WebhooksFailing
+        expr: sum(increase(routeplanner_webhooks_deliveries_total{job="route-planner", outcome="failed"}[1h])) > 3
+        labels: { severity: info }
+        annotations:
+          summary: "Webhooks de clientes dejaron de recibirse; revisa Integraciones"
+
+      - alert: RateLimitBurst
+        expr: sum(increase(routeplanner_rate_limit_rejections_total{job="route-planner"}[5m])) > 200
+        labels: { severity: warning }
+        annotations:
+          summary: "Muchas peticiones rechazadas por límite de velocidad: posible abuso"
