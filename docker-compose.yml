@@ -1,0 +1,174 @@
+# Local development. The backend run from the IDE or with `./mvnw spring-boot:run` in backend/ starts the database
+# itself; `docker compose up -d` starts it by hand.
+#   docker compose --profile routing up -d   also serves road routing with OSRM (run routing/prepare-region.sh first)
+#   docker compose --profile valhalla up -d   serves Valhalla instead (ROUTING_ENGINE=valhalla)
+#   docker compose --profile observability up -d   Prometheus, Tempo and Grafana (http://localhost:3000)
+#   docker compose --profile app up -d --build   also runs the backend in a container
+name: route-planner
+
+services:
+  db:
+    # PostgreSQL with PostGIS, the same image the integration tests use
+    image: postgis/postgis:17-3.5
+    labels:
+      # The backend started from the IDE runs `docker compose up` itself (application-dev.yml) but keeps its own
+      # datasource: Boot's automatic connection would use POSTGRES_USER, the owner, which bypasses row-level security
+      org.springframework.boot.ignore: "true"
+    environment:
+      POSTGRES_DB: routeplanner
+      POSTGRES_USER: ${DB_OWNER_USER:-routeplanner_owner}
+      POSTGRES_PASSWORD: ${DB_OWNER_PASSWORD:-routeplanner_owner_dev}
+      DB_APP_USER: ${DB_APP_USER:-routeplanner_app}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:-routeplanner_app_dev}
+    ports:
+      # Only reachable from this machine. 5460 so it can run next to other local PostgreSQL instances
+      - "127.0.0.1:5460:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d routeplanner"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  storage:
+    # S3-compatible object storage (Garage) for delivery photos, signatures and imports. Single node: it lays out its
+    # own cluster and creates the bucket and the access key below on first start
+    image: dxflrs/garage:v2.5.0
+    command: ["/garage", "server", "--single-node", "--default-bucket"]
+    labels:
+      org.springframework.boot.ignore: "true"
+    environment:
+      GARAGE_RPC_SECRET: ${STORAGE_RPC_SECRET:-4a1f0e3b9c7d2e8f6a5b4c3d2e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f}
+      GARAGE_DEFAULT_BUCKET: ${STORAGE_BUCKET:-route-planner}
+      GARAGE_DEFAULT_ACCESS_KEY: ${STORAGE_ACCESS_KEY:-GK0a1b2c3d4e5f6a7b8c9d0e1f2}
+      GARAGE_DEFAULT_SECRET_KEY: ${STORAGE_SECRET_KEY:-9f8e7d6c5b4a39281706f5e4d3c2b1a09f8e7d6c5b4a39281706f5e4d3c2b1a0}
+    ports:
+      # The S3 API, only reachable from this machine
+      - "127.0.0.1:3900:3900"
+    volumes:
+      - ./docker/garage/garage.toml:/etc/garage.toml:ro
+      - storage-data:/var/lib/garage
+    restart: unless-stopped
+
+  osrm:
+    # Road distances and travel times for the optimizer and turn-by-turn geometry for the driver app. It serves the
+    # files routing/prepare-region.sh leaves in routing/data/; without them it exits right away
+    profiles: [routing]
+    image: ghcr.io/project-osrm/osrm-backend:v6.0.0
+    command: ["osrm-routed", "--algorithm", "mld", "--max-table-size", "10000", "/data/region.osrm"]
+    labels:
+      org.springframework.boot.ignore: "true"
+    volumes:
+      - ./routing/data:/data:ro
+    ports:
+      - "127.0.0.1:5000:5000"
+    restart: unless-stopped
+
+  valhalla:
+    # Alternative road engine (ROUTING_ENGINE=valhalla): truck costing and, with traffic tiles, live speeds. On first
+    # start it downloads the extract in tile_urls and builds its tiles into routing/valhalla/ (long for all of Mexico;
+    # point tile_urls at a smaller extract to try it)
+    profiles: [valhalla]
+    # Pinned like every other image: the tiles in routing/valhalla/ are rebuilt when the version changes, so raise it
+    # on purpose (and delete that folder if the new version refuses the old tiles)
+    image: ghcr.io/valhalla/valhalla-scripted:3.9.1
+    labels:
+      org.springframework.boot.ignore: "true"
+    environment:
+      tile_urls: ${VALHALLA_TILE_URLS:-https://download.geofabrik.de/north-america/mexico-latest.osm.pbf}
+      server_threads: 2
+      use_tiles_ignore_pbf: "True"
+      build_time_zones: "True"
+    volumes:
+      - ./routing/valhalla:/custom_files
+    ports:
+      - "127.0.0.1:8002:8002"
+    restart: unless-stopped
+
+  # Metrics, traces and alerts: docker compose --profile observability up -d, then Grafana on http://localhost:3000
+  # (the API needs TRACING_ENABLED=true to send traces). See "Observabilidad" in docs/architecture.md
+  prometheus:
+    profiles: [observability]
+    image: prom/prometheus:v3.5.0
+    labels:
+      org.springframework.boot.ignore: "true"
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=15d"]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./docker/observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./docker/observability/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "127.0.0.1:9090:9090"
+    restart: unless-stopped
+
+  tempo:
+    profiles: [observability]
+    image: grafana/tempo:2.8.1
+    labels:
+      org.springframework.boot.ignore: "true"
+    command: ["-config.file=/etc/tempo.yml"]
+    user: "0"
+    volumes:
+      - ./docker/observability/tempo.yml:/etc/tempo.yml:ro
+      - tempo-data:/var/tempo
+    ports:
+      # OTLP over HTTP, where the API sends its traces
+      - "127.0.0.1:4318:4318"
+    restart: unless-stopped
+
+  grafana:
+    profiles: [observability]
+    image: grafana/grafana:12.1.0
+    labels:
+      org.springframework.boot.ignore: "true"
+    depends_on: [prometheus, tempo]
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin_dev}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    volumes:
+      - ./docker/observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./docker/observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "127.0.0.1:3000:3000"
+    restart: unless-stopped
+
+  backend:
+    profiles: [app]
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+      storage:
+        condition: service_started
+    environment:
+      # The dev profile generates a JWT key pair on start and allows the panel on http://localhost:5173
+      SPRING_PROFILES_ACTIVE: dev
+      # The container has no Docker of its own: the database is the service above
+      DOCKER_COMPOSE_ENABLED: "false"
+      DB_URL: jdbc:postgresql://db:5432/routeplanner
+      DB_OWNER_USER: ${DB_OWNER_USER:-routeplanner_owner}
+      DB_OWNER_PASSWORD: ${DB_OWNER_PASSWORD:-routeplanner_owner_dev}
+      DB_APP_USER: ${DB_APP_USER:-routeplanner_app}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:-routeplanner_app_dev}
+      # Uploads go to the storage service by its name; the photo links it signs open from the browser on this machine
+      STORAGE_ENDPOINT: http://storage:3900
+      STORAGE_PUBLIC_ENDPOINT: http://localhost:3900
+      STORAGE_BUCKET: ${STORAGE_BUCKET:-route-planner}
+      STORAGE_ACCESS_KEY: ${STORAGE_ACCESS_KEY:-GK0a1b2c3d4e5f6a7b8c9d0e1f2}
+      STORAGE_SECRET_KEY: ${STORAGE_SECRET_KEY:-9f8e7d6c5b4a39281706f5e4d3c2b1a09f8e7d6c5b4a39281706f5e4d3c2b1a0}
+    ports:
+      - "127.0.0.1:8080:8080"
+
+volumes:
+  db-data:
+  storage-data:
+  prometheus-data:
+  tempo-data:
+  grafana-data:

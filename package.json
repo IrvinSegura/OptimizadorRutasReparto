@@ -1,0 +1,23 @@
+{
+  "name": "route-planner-web",
+  "private": true,
+  "workspaces": [
+    "panel",
+    "driver-app",
+    "tracking-page",
+    "e2e"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace panel --workspace driver-app --workspace tracking-page",
+    "typecheck": "npm run typecheck --workspaces",
+    "test": "npm test --workspace panel --workspace driver-app --workspace tracking-page",
+    "e2e": "npm test --workspace e2e",
+    "seed:smoke": "node tools/seed/smoke.mjs",
+    "seed": "node tools/seed/seed-demo.mjs",
+    "seed:names": "node tools/seed/seed-demo.mjs --names",
+    "seed:day": "node tools/seed/seed-day.mjs"
+  },
+  "overrides": {
+    "playwright-core": "1.64.1"
+  }
+}
