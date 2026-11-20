@@ -1,0 +1,17 @@
+# Context of deploy/web.Dockerfile (built from the repository root): only the web apps' sources. Installed packages and
+# builds from this machine would overwrite the ones made inside the image, for another platform
+**/node_modules
+**/dist
+**/dev-dist
+**/coverage
+backend
+benchmarks
+routing
+docs
+.git
+.github
+.idea
+**/.env
+**/.env.*
+deploy/secrets
+deploy/backups

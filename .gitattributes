@@ -1,0 +1,9 @@
+* text=auto
+# Scripts run inside Linux containers and CI: they must keep LF endings even when checked out on Windows
+*.sh text eol=lf
+backend/mvnw text eol=lf
+driver-app/android/gradlew text eol=lf
+# Copied as they are to the Linux server (OSRM preparation, database init)
+routing/** text eol=lf
+docker/** text eol=lf
+*.cmd text eol=crlf
