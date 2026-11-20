@@ -1,0 +1,39 @@
+# Build output
+target/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Local secrets and keys
+.env
+.env.android
+*.pem
+*.key
+# Android signing keys (the APK workflow takes its own from a secret)
+*.keystore
+*.jks
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Frontends
+node_modules/
+dist/
+*.tsbuildinfo
+
+# End-to-end runs: screenshots, traces and the HTML report
+e2e/test-results/
+e2e/playwright-report/
+
+# Road network files: downloaded and prepared by routing/prepare-region.sh, hundreds of MB
+routing/data/
+routing/valhalla/
+
+# Production state on the VM
+deploy/secrets/
+deploy/backups/
+deploy/.deployed-version
+deploy/.previous-version
