@@ -1,0 +1,45 @@
+# Production: every secret comes from the environment and nothing falls back to a development value
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_APP_USER}
+    password: ${DB_APP_PASSWORD}
+  flyway:
+    user: ${DB_OWNER_USER}
+    password: ${DB_OWNER_PASSWORD}
+
+server:
+  # Behind a TLS-terminating proxy: the client's address and scheme come from X-Forwarded-* set by that proxy only
+  forward-headers-strategy: native
+
+management:
+  # Actuator on its own port, which must stay inside the private network
+  server:
+    port: ${MANAGEMENT_PORT:8081}
+
+routeplanner:
+  identity:
+    jwt:
+      private-key-location: ${JWT_PRIVATE_KEY_LOCATION}
+      public-key-location: ${JWT_PUBLIC_KEY_LOCATION}
+  web:
+    cors:
+      allowed-origins: ${CORS_ALLOWED_ORIGINS}
+  storage:
+    endpoint: ${STORAGE_ENDPOINT}
+    public-endpoint: ${STORAGE_PUBLIC_ENDPOINT:${STORAGE_ENDPOINT}}
+    region: ${STORAGE_REGION}
+    bucket: ${STORAGE_BUCKET}
+    access-key: ${STORAGE_ACCESS_KEY}
+    secret-key: ${STORAGE_SECRET_KEY}
+  secrets:
+    encryption-key: ${SECRETS_ENCRYPTION_KEY}
+  notifications:
+    tracking-url: ${TRACKING_PAGE_URL}
+    public-api-url: ${PUBLIC_API_URL}
+    panel-url: ${PANEL_URL}
+    whatsapp:
+      mode: ${WHATSAPP_MODE:send}
+    email:
+      mode: ${EMAIL_MODE:send}
+      from: ${EMAIL_FROM}

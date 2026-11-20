@@ -1,0 +1,281 @@
+spring:
+  application:
+    name: route-planner
+  profiles:
+    default: dev
+  docker:
+    compose:
+      # Only the dev profile starts the local services (application-dev.yml)
+      enabled: false
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5460/routeplanner}
+    # The application connects with a role that owns no table, so row-level security applies to every query
+    username: ${DB_APP_USER:routeplanner_app}
+    password: ${DB_APP_PASSWORD:routeplanner_app_dev}
+    hikari:
+      # Virtual threads make requests cheap but connections are not: 20 leaves room for the async listeners and the
+      # jobs while a few slow requests hold theirs. Keep it under Postgres max_connections divided by the instances
+      maximum-pool-size: ${DB_POOL_SIZE:20}
+      # A request waiting this long for a connection fails fast instead of piling up
+      connection-timeout: ${DB_CONNECTION_TIMEOUT_MS:10000}
+  flyway:
+    locations: classpath:db/migration
+    placeholders:
+      appRole: ${DB_APP_USER:routeplanner_app}
+    postgresql:
+      # A session-level lock instead of a transaction left open for the whole run: CREATE INDEX CONCURRENTLY waits for
+      # every open transaction to end, so with the transactional lock it would wait for Flyway forever
+      transactional-lock: false
+  mvc:
+    problemdetails:
+      enabled: true
+  servlet:
+    multipart:
+      # Customer and order imports: 5,000 rows of a spreadsheet fit well within this
+      max-file-size: ${UPLOAD_MAX_FILE_SIZE:10MB}
+      max-request-size: ${UPLOAD_MAX_REQUEST_SIZE:11MB}
+  mail:
+    # Only used with routeplanner.notifications.email.mode=send
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:587}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${SMTP_AUTH:true}
+      mail.smtp.starttls.enable: ${SMTP_STARTTLS:true}
+      mail.smtp.connectiontimeout: 10000
+      mail.smtp.timeout: 10000
+      mail.smtp.writetimeout: 10000
+  threads:
+    virtual:
+      enabled: true
+  task:
+    execution:
+      simple:
+        # @Async listeners run on virtual threads with no pool; without a limit a burst of events (a big import, a
+        # plan with hundreds of stops) would ask for more connections than the pool has. Past the limit the
+        # publisher waits for a slot
+        concurrency-limit: ${ASYNC_CONCURRENCY_LIMIT:8}
+  modulith:
+    events:
+      # Events are stored in the transaction that publishes them (outbox); listeners interrupted by a crash run again
+      # on startup, and finished publications are deleted to keep the table small
+      republish-outstanding-events-on-restart: true
+      completion-mode: delete
+      # Flyway owns the event_publication table; the application role has no DDL rights
+      jdbc:
+        schema-initialization:
+          enabled: false
+
+server:
+  shutdown: graceful
+  error:
+    include-stacktrace: never
+    include-message: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, prometheus, modulith
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+  health:
+    # An SMTP outage must not take the API out of rotation: notices wait in their queue and are retried
+    mail:
+      enabled: false
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+  # Prometheus scrapes the metrics; the OTLP registry the tracing starter brings stays off
+  otlp:
+    metrics:
+      export:
+        enabled: false
+  tracing:
+    sampling:
+      probability: ${TRACING_SAMPLING_PROBABILITY:0.1}
+    export:
+      otlp:
+        # Off unless a collector listens: Tempo from `docker compose --profile observability`, or the VM's
+        enabled: ${TRACING_ENABLED:false}
+  opentelemetry:
+    tracing:
+      export:
+        otlp:
+          endpoint: ${OTEL_TRACES_ENDPOINT:http://localhost:4318/v1/traces}
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+logging:
+  pattern:
+    # The request's correlation id and, when it is traced, its trace id to find it in Tempo
+    correlation: "[%X{correlationId:-} %X{traceId:-}] "
+
+routeplanner:
+  identity:
+    jwt:
+      issuer: route-planner
+      access-token-ttl: 15m
+      # A driver may spend the whole workday without signal, unable to renew it; revoking the phone ends it at once
+      driver-access-token-ttl: 14h
+      # Real deployments mount an RSA key pair and point these at it
+      private-key-location: ${JWT_PRIVATE_KEY_LOCATION:}
+      public-key-location: ${JWT_PUBLIC_KEY_LOCATION:}
+      generate-keys-if-missing: false
+    refresh-token-ttl: 14d
+    # An invitation link works once, until this long after it was created
+    invitation-ttl: 7d
+    # A driver activation link works once, until this long after it was created
+    driver-activation-ttl: 48h
+    # A link to choose a new password works once, until this long after it was asked for
+    password-reset-ttl: 30m
+    # The panel's page that takes the link's token; the token is appended after the #, so it never reaches a server log
+    password-reset-url: "${PANEL_URL:http://localhost:5173}/restablecer#"
+    password-hash-strength: 12
+    lockout:
+      max-failed-attempts: 5
+      duration: 15m
+    # The panel keeps the refresh token in this HttpOnly cookie, never in JavaScript-readable storage
+    refresh-token-cookie:
+      name: routeplanner_refresh
+      secure: true
+      same-site: Strict
+  geo:
+    routing:
+      # haversine needs nothing running (straight lines at an average speed); osrm and valhalla use real roads, see
+      # routing/prepare-region.sh and the routing and valhalla profiles of docker-compose.yml
+      engine: ${ROUTING_ENGINE:haversine}
+      haversine:
+        speed-kmh: 28
+        detour-factor: 1.3
+      osrm:
+        base-url: ${OSRM_URL:http://localhost:5000}
+        profile: car
+        # Raise it after loading new road data, so cached travel times are computed again
+        map-version: ${OSRM_MAP_VERSION:1}
+        # osrm-routed's --max-table-size must allow at least twice this
+        max-table-side: 100
+        timeout: 30s
+      valhalla:
+        base-url: ${VALHALLA_URL:http://localhost:8002}
+        # auto, truck or motorcycle
+        costing: ${VALHALLA_COSTING:auto}
+        map-version: ${VALHALLA_MAP_VERSION:1}
+        # Its square must fit max_matrix_location_pairs in valhalla.json (2500 by default)
+        max-table-side: 50
+        # true asks for trips leaving now, read against live traffic tiles; turn the learned factors off then
+        live-traffic: ${VALHALLA_LIVE_TRAFFIC:false}
+        timeout: 30s
+    geocoding:
+      # none leaves addresses without coordinates for a person to place on the map; nominatim geocodes them
+      provider: ${GEOCODER:none}
+      # The public service allows one request per second and asks for light use: self-host it for real volumes
+      base-url: ${NOMINATIM_URL:https://nominatim.openstreetmap.org}
+      country-codes: mx
+      minimum-interval: 1s
+      timeout: 10s
+  storage:
+    # s3 works with any S3-compatible service: Garage locally (docker-compose.yml), Oracle Object Storage in
+    # production (https://<namespace>.compat.objectstorage.<region>.oraclecloud.com with a customer secret key)
+    type: ${STORAGE_TYPE:s3}
+    endpoint: ${STORAGE_ENDPOINT:http://localhost:3900}
+    # Where browsers and phones reach it, for download links; only set it when that differs from the endpoint
+    public-endpoint: ${STORAGE_PUBLIC_ENDPOINT:${STORAGE_ENDPOINT:http://localhost:3900}}
+    region: ${STORAGE_REGION:garage}
+    bucket: ${STORAGE_BUCKET:route-planner}
+    access-key: ${STORAGE_ACCESS_KEY:}
+    secret-key: ${STORAGE_SECRET_KEY:}
+    path-style: ${STORAGE_PATH_STYLE:true}
+  secrets:
+    # AES-256 key, base64 (openssl rand -base64 32), that encrypts WhatsApp tokens and tracking links at rest.
+    # Changing it makes the saved ones unreadable
+    encryption-key: ${SECRETS_ENCRYPTION_KEY:}
+  notifications:
+    # The customers' tracking page; each link's token is appended
+    tracking-url: ${TRACKING_PAGE_URL:http://localhost:5175/s/}
+    # Where Meta reaches this API, for the webhook URL the panel shows
+    public-api-url: ${PUBLIC_API_URL:http://localhost:8080}
+    # The dispatchers' panel, for the link of an alert sent by WhatsApp or email
+    panel-url: ${PANEL_URL:http://localhost:5173}
+    whatsapp:
+      # send uses the WhatsApp Cloud API with each organization's number; log only writes the message to the log
+      mode: ${WHATSAPP_MODE:log}
+      base-url: ${WHATSAPP_GRAPH_URL:https://graph.facebook.com/v23.0}
+      timeout: 10s
+    email:
+      # send uses the SMTP server below; log only writes the subject to the log
+      mode: ${EMAIL_MODE:log}
+      from: ${EMAIL_FROM:avisos@localhost}
+    push:
+      # Notices to the driver app when the office changes a route. Empty keys turn them off
+      public-key: ${VAPID_PUBLIC_KEY:}
+      private-key: ${VAPID_PRIVATE_KEY:}
+      subject: ${VAPID_SUBJECT:mailto:soporte@localhost}
+      timeout: 10s
+  integrations:
+    webhooks:
+      # Endpoints must be https:// and outside private networks; application-dev.yml relaxes both
+      allow-http: false
+      allow-private-networks: false
+      timeout: 10s
+      retention: 30d
+  legal:
+    # Raise it when the terms of service or the privacy notice change: every user accepts the new version
+    terms-version: ${LEGAL_TERMS_VERSION:2026-11-11}
+  web:
+    cors:
+      # Origins of the panel, comma-separated
+      allowed-origins: ${CORS_ALLOWED_ORIGINS:}
+      # Origins of the installed driver app (Android serves it from https://localhost), only for the driver's API
+      driver-app-origins: ${CORS_DRIVER_APP_ORIGINS:https://localhost}
+  rate-limit:
+    enabled: true
+    # The first matching rule wins. Buckets refill gradually: 20 per minute is one every 3 seconds
+    rules:
+      - name: auth
+        methods: [POST]
+        paths: [/api/v1/auth/**]
+        key: ip
+        capacity: 20
+        period: 1m
+      # Each attempt hashes a password, and guessing tokens must stay hopeless
+      - name: invitations
+        methods: [POST]
+        paths: [/api/v1/invitations/**]
+        key: ip
+        capacity: 10
+        period: 1m
+      # Public pages: the token is the credential, so guessing must stay slow; one customer refreshes now and then
+      - name: public-rating
+        methods: [POST]
+        paths: [/api/v1/public/**]
+        key: ip
+        capacity: 10
+        period: 1m
+      - name: public
+        paths: [/api/v1/public/**]
+        key: ip
+        capacity: 120
+        period: 1m
+      # Meta reports every status of every notice, from a handful of addresses shared by all organizations
+      - name: whatsapp-webhook
+        paths: [/api/v1/webhooks/whatsapp/**]
+        key: ip
+        capacity: 3000
+        period: 1m
+      - name: api
+        paths: [/api/**]
+        key: user
+        capacity: 300
+        period: 1m
