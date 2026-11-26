@@ -1,0 +1,366 @@
+/* Time and date pickers: the panel's own, so they read the same in every browser and in dark mode */
+
+.time-input {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.time-input > svg.lucide {
+  position: absolute;
+  left: 0.65rem;
+  width: 15px;
+  height: 15px;
+  color: var(--faint);
+  pointer-events: none;
+}
+
+.time-input input {
+  width: 100%;
+  padding-left: 2rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.time-input:focus-within > svg.lucide {
+  color: var(--accent);
+}
+
+.time-input.invalid input,
+.date-input.invalid {
+  border-color: var(--danger);
+}
+
+/* A field-looking button that opens the calendar */
+button.date-input {
+  justify-content: flex-start;
+  width: 100%;
+  gap: 0.5rem;
+  padding: 0 0.7rem;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  box-shadow: var(--shadow-xs);
+  font-weight: 450;
+  font-variant-numeric: tabular-nums;
+}
+
+button.date-input:hover:not(:disabled) {
+  background: var(--surface);
+  border-color: var(--faint);
+}
+
+button.date-input:focus-visible,
+button.date-input[aria-expanded='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--ring);
+  border-radius: 8px;
+}
+
+button.date-input:active:not(:disabled) {
+  background: var(--surface);
+  transform: none;
+}
+
+button.date-input svg.lucide {
+  width: 15px;
+  height: 15px;
+  color: var(--muted);
+  flex: none;
+}
+
+.date-input-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.date-input-value.placeholder {
+  color: var(--faint);
+}
+
+.date-input-relative {
+  margin-left: auto;
+  font-size: 0.857rem;
+  font-weight: 600;
+  color: var(--accent-soft-text);
+  background: var(--accent-soft);
+  border-radius: 999px;
+  padding: 0.05rem 0.5rem;
+}
+
+/* The floating panel, placed by script next to its field */
+.picker-popover {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-xl);
+  overflow: hidden;
+}
+
+.picker-popover:popover-open {
+  animation: picker-in 120ms var(--ease);
+}
+
+@keyframes picker-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.time-popover ul {
+  list-style: none;
+  margin: 0;
+  padding: 0.3rem;
+  width: 168px;
+  max-height: 248px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.time-popover button {
+  width: 100%;
+  justify-content: flex-start;
+  min-height: 32px;
+  padding: 0 0.65rem;
+  background: transparent;
+  color: var(--text-2);
+  border: none;
+  box-shadow: none;
+  border-radius: 6px;
+  font-weight: 450;
+  font-variant-numeric: tabular-nums;
+}
+
+.time-popover button:hover:not(:disabled),
+.time-popover button.active {
+  background: var(--surface-3);
+  color: var(--text);
+}
+
+.time-popover button[aria-selected='true'] {
+  background: var(--accent-soft);
+  color: var(--accent-soft-text);
+  font-weight: 600;
+}
+
+/* Month calendar */
+.calendar {
+  width: 280px;
+  padding: 0.6rem 0.65rem 0.5rem;
+}
+
+.calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.35rem;
+}
+
+.calendar-header strong {
+  font-size: 0.875rem;
+}
+
+.calendar-header .icon-button {
+  min-height: 30px;
+  width: 30px;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.calendar-weekday {
+  text-align: center;
+  font-size: 0.786rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--faint);
+  padding: 0.3rem 0;
+}
+
+.calendar-grid button {
+  min-height: 34px;
+  padding: 0;
+  background: transparent;
+  color: var(--text);
+  border: 1px solid transparent;
+  box-shadow: none;
+  border-radius: 8px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.calendar-grid button.outside {
+  color: var(--faint);
+}
+
+.calendar-grid button:hover:not(:disabled) {
+  background: var(--surface-3);
+  border-color: transparent;
+}
+
+.calendar-grid button[aria-current='date'] {
+  border-color: var(--border-strong);
+  font-weight: 650;
+}
+
+.calendar-grid button[aria-selected='true'],
+.calendar-grid button[aria-selected='true']:hover:not(:disabled) {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.calendar-grid button:disabled {
+  opacity: 0.35;
+}
+
+.calendar-footer {
+  display: flex;
+  gap: 0.25rem;
+  margin-top: 0.4rem;
+  padding-top: 0.4rem;
+  border-top: 1px solid var(--border);
+}
+
+.calendar-footer button {
+  color: var(--accent);
+}
+
+/* Customer search: matches by code or name below the field, wider than it when names are long */
+.customer-input {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.customer-input > svg.lucide {
+  position: absolute;
+  left: 0.65rem;
+  width: 15px;
+  height: 15px;
+  color: var(--faint);
+  pointer-events: none;
+}
+
+.customer-input input {
+  width: 100%;
+  padding-left: 2rem;
+}
+
+.customer-input:focus-within > svg.lucide {
+  color: var(--accent);
+}
+
+.customer-input.invalid input {
+  border-color: var(--danger);
+}
+
+.customer-input:has(.customer-input-name) input {
+  padding-right: 45%;
+}
+
+.customer-input-name {
+  position: absolute;
+  right: 0.7rem;
+  max-width: 42%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.857rem;
+  color: var(--text-2);
+  pointer-events: none;
+}
+
+.customer-popover {
+  width: max-content;
+  max-width: min(520px, calc(100vw - 16px));
+}
+
+.customer-popover ul {
+  list-style: none;
+  margin: 0;
+  padding: 0.3rem;
+  max-height: 320px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.customer-popover button {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 0.75rem;
+  min-height: 40px;
+  padding: 0.4rem 0.65rem;
+  background: transparent;
+  color: var(--text);
+  border: none;
+  box-shadow: none;
+  border-radius: 6px;
+  font-weight: 450;
+  text-align: left;
+}
+
+.customer-popover button:hover:not(:disabled),
+.customer-popover button.active {
+  background: var(--surface-3);
+  color: var(--text);
+  transform: none;
+}
+
+.customer-popover button[aria-selected='true'] .customer-option-code {
+  color: var(--accent-soft-text);
+}
+
+.customer-option-code {
+  flex: none;
+  min-width: 4.5rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.customer-option-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.customer-option-name {
+  overflow-wrap: anywhere;
+}
+
+.customer-option-address {
+  font-size: 0.857rem;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.customer-popover mark {
+  background: none;
+  color: var(--accent-soft-text);
+  font-weight: 700;
+}
+
+.customer-popover-note {
+  margin: 0;
+  padding: 0.6rem 0.85rem;
+  font-size: 0.857rem;
+  color: var(--muted);
+}
+
+.customer-popover ul + .customer-popover-note {
+  border-top: 1px solid var(--border);
+}
