@@ -1,0 +1,28 @@
+# The datasource and Flyway credentials come from TestcontainersConfiguration
+routeplanner:
+  identity:
+    jwt:
+      generate-keys-if-missing: true
+    # The lowest cost the application accepts keeps tests fast; production uses 12
+    password-hash-strength: 10
+  # Tests call the jobs' services directly, and every test signs in from the same address
+  scheduling:
+    enabled: false
+  rate-limit:
+    enabled: false
+  # Uploaded photos and signatures stay in memory; StorageIntegrationTest covers the S3 adapter against Garage
+  storage:
+    type: memory
+  secrets:
+    encryption-key: ZGV2LW9ubHktc2VjcmV0cy1rZXktMzItYnl0ZXMhISE=
+  # Notices are written to the log; the sender tests cover the payloads
+  notifications:
+    whatsapp:
+      mode: log
+    email:
+      mode: log
+  # The tests' receiver listens on http://localhost; WebhooksTest covers the checks these turn off
+  integrations:
+    webhooks:
+      allow-http: true
+      allow-private-networks: true
