@@ -1,0 +1,426 @@
+/* Side drawer: the detail of one stop, order or customer, sliding in over the page */
+
+.drawer {
+  margin: 0 0 0 auto;
+  height: 100vh;
+  max-height: 100vh;
+  width: min(520px, 100vw);
+  padding: 0;
+  border: none;
+  border-left: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-xl);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.drawer:not([open]) {
+  display: none;
+}
+
+.drawer[open] {
+  animation: drawer-in 220ms var(--ease);
+}
+
+.drawer::backdrop {
+  background: var(--overlay);
+  backdrop-filter: blur(2px);
+}
+
+@keyframes drawer-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+
+.drawer-header {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 1rem 1.1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.drawer-header h2 {
+  margin: 0;
+  font-size: 1.08rem;
+}
+
+.drawer-header p {
+  font-size: 0.857rem;
+}
+
+.drawer-seq {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+}
+
+.drawer-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.drawer-section h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.786rem;
+  font-weight: 650;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.drawer-section h3 svg.lucide {
+  width: 15px;
+  height: 15px;
+}
+
+.drawer-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.85rem 1.1rem;
+  border-top: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.timeline li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding-top: 1.2rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.timeline li::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--border-strong);
+}
+
+.timeline li:last-child::before {
+  right: auto;
+  width: 12px;
+}
+
+.timeline-dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--border-strong);
+}
+
+.timeline li.done .timeline-dot {
+  background: var(--success);
+  border-color: var(--success);
+}
+
+.timeline li.current .timeline-dot {
+  background: var(--info);
+  border-color: var(--info);
+  box-shadow: 0 0 0 4px var(--info-soft);
+}
+
+.timeline li.late .timeline-dot {
+  background: var(--danger);
+  border-color: var(--danger);
+}
+
+.timeline small {
+  font-size: 0.857rem;
+  color: var(--muted);
+}
+
+.timeline strong {
+  font-size: 1.05rem;
+}
+
+.timeline li.todo strong {
+  color: var(--faint);
+}
+
+.order-lines,
+.notice-lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.order-lines li,
+.notice-lines li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 0.8rem;
+  font-size: 0.86rem;
+}
+
+.order-lines li + li,
+.notice-lines li + li {
+  border-top: 1px solid var(--border);
+}
+
+.order-lines small,
+.notice-lines small {
+  display: block;
+  font-size: 0.857rem;
+}
+
+.note {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.857rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--radius);
+  background: var(--warning-soft);
+  color: var(--text-2);
+}
+
+.money-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+
+.money-row > div {
+  display: flex;
+  flex-direction: column;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.money-row small {
+  font-size: 0.857rem;
+  color: var(--muted);
+}
+
+.money-row strong {
+  font-size: 1.2rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.proof-gallery {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+button.proof-thumb {
+  padding: 0;
+  width: 96px;
+  height: 96px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  overflow: hidden;
+  box-shadow: none;
+}
+
+button.proof-thumb:hover:not(:disabled) {
+  background: var(--surface-2);
+  border-color: var(--accent);
+}
+
+.proof-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.proof-signature {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.proof-signature img {
+  height: 96px;
+  max-width: 180px;
+  object-fit: contain;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: #fff;
+}
+
+.proof-signature figcaption {
+  font-size: 0.857rem;
+  color: var(--muted);
+}
+
+button.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 2rem;
+  border: none;
+  border-radius: 0;
+  background: rgb(2 6 23 / 88%);
+  box-shadow: none;
+}
+
+button.lightbox:hover:not(:disabled) {
+  background: rgb(2 6 23 / 88%);
+}
+
+.lightbox img {
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: var(--radius);
+}
+
+.rating-line {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.86rem;
+}
+
+.rating-line .stars {
+  display: inline-flex;
+  gap: 1px;
+  color: var(--border-strong);
+}
+
+.rating-line .stars .on {
+  color: #f5a524;
+  fill: #f5a524;
+}
+
+.drawer-seq svg.lucide {
+  width: 18px;
+  height: 18px;
+}
+
+.drawer-section .location-picker {
+  margin-top: 0.4rem;
+}
+
+/* A line of a list that opens its item, such as a customer's order */
+
+.order-lines li:has(> .order-line-button) {
+  padding: 0;
+}
+
+button.order-line-button {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.6rem 0.8rem;
+  min-height: 0;
+  background: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  color: inherit;
+  font-weight: 400;
+  text-align: left;
+}
+
+button.order-line-button:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+button.order-line-button .grow {
+  display: grid;
+}
+
+/* A notice as the customer received it */
+.drawer-hint {
+  margin: -0.25rem 0 0.6rem;
+  font-size: 0.857rem;
+  color: var(--muted);
+}
+
+.message-bubble {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.85rem 1rem;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 4px var(--radius-lg) var(--radius-lg) var(--radius-lg);
+}
+
+.message-bubble.whatsapp {
+  background: color-mix(in srgb, var(--success-soft) 70%, var(--surface));
+  border-color: var(--success-line);
+}
+
+.message-meta {
+  color: var(--muted);
+}
+
+.message-subject {
+  font-size: 0.9rem;
+}
+
+.message-text {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+  color: var(--text-2);
+}
+
+.message-bubble .facts {
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+.message-value {
+  overflow-wrap: anywhere;
+}
+
+.drawer-section > .button {
+  margin-top: 0.75rem;
+}
