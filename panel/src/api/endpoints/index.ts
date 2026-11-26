@@ -1,0 +1,15 @@
+// One object per API module with a function per call the panel makes, one file per module
+
+export * from './identity'
+export * from './organizations'
+export * from './integrations'
+export * from './customers'
+export * from './orders'
+export * from './fleet'
+export * from './planning'
+export * from './geo'
+export * from './dispatch'
+export * from './tracking'
+export * from './notifications'
+export * from './analytics'
+export * from './sales'
