@@ -1,0 +1,111 @@
+/* Customers › a location's planning preferences */
+
+.preference-group {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.75rem 1rem 0.9rem;
+  margin: 0;
+  background: var(--surface-2);
+}
+
+.preference-group legend {
+  font-size: 0.857rem;
+  font-weight: 560;
+  color: var(--text-2);
+  padding: 0 0.35rem;
+}
+
+.preference-group > p {
+  margin: 0 0 0.6rem;
+  font-size: 0.857rem;
+}
+
+.preference-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (max-width: 720px) {
+  .preference-fields {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Customers › locations to review: the list beside the map and the card over it */
+
+.split-list {
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 0.6rem;
+  box-shadow: var(--shadow-xs);
+}
+
+.map-panel {
+  position: absolute;
+  left: 0.85rem;
+  bottom: 0.85rem;
+  max-width: 380px;
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.95rem;
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  animation: rise-in 200ms var(--ease);
+}
+
+.map-panel p {
+  margin: 0;
+}
+
+.pick-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.pick-list button {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  color: var(--text);
+  border: 1px solid transparent;
+  box-shadow: none;
+  font-weight: 400;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  padding: 0.65rem 0.75rem;
+  white-space: normal;
+  border-radius: 8px;
+}
+
+.pick-list button:hover:not(:disabled) {
+  background: var(--surface-hover);
+  border-color: var(--border);
+}
+
+.pick-list button.selected,
+.pick-list button.selected:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.pick-list button strong {
+  font-weight: 600;
+}
+
+.pick-list button span {
+  font-size: 0.857rem;
+  color: var(--text-2);
+}
