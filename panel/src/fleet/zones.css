@@ -1,0 +1,236 @@
+/* Fleet › Zonas: the list of restricted zones beside a map of all of them, and the dialog to draw one */
+
+.zones-intro {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin: 1.25rem 0 1rem;
+}
+
+.zones-intro h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.07rem;
+  font-weight: 650;
+}
+
+.zones-intro p {
+  margin: 0;
+  max-width: 62ch;
+  font-size: 0.93rem;
+  line-height: 1.5;
+}
+
+.zones-intro > button {
+  flex: none;
+}
+
+.zones-loading {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.zones-layout {
+  display: grid;
+  grid-template-columns: minmax(250px, 340px) 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+
+.zone-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  max-height: 520px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.zone-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+  transition:
+    border-color 120ms var(--ease),
+    box-shadow 120ms var(--ease);
+}
+
+.zone-list li.active {
+  border-color: color-mix(in srgb, var(--danger) 55%, var(--border));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 14%, transparent);
+}
+
+.zone-card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.zone-card-head strong {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.zone-swatch {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: color-mix(in srgb, #d1242f 25%, transparent);
+  border: 2px dashed #d1242f;
+}
+
+.zone-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.zone-type {
+  font-size: 0.857rem;
+  font-weight: 560;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--danger) 25%, transparent);
+}
+
+.zone-hours {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.857rem;
+}
+
+.zones-map {
+  height: 520px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+/* The dialog */
+
+.zone-schedule {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.zone-hours-inputs {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.zone-hours-inputs > :not(span) {
+  flex: 1;
+  min-width: 0;
+}
+
+.zone-drawer {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.zone-drawer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  font-size: 0.857rem;
+}
+
+.zone-drawer-map {
+  height: 320px;
+}
+
+.zone-problem {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+@media (max-width: 860px) {
+  .zones-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .zone-list {
+    max-height: none;
+  }
+
+  .zones-map {
+    height: 360px;
+  }
+
+  .zones-intro {
+    flex-direction: column;
+  }
+}
+
+.zone-swatch.solid {
+  background: color-mix(in srgb, var(--zone-color) 30%, transparent);
+  border: 2px solid var(--zone-color);
+}
+
+.zone-colors {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.zone-colors legend {
+  width: 100%;
+  margin-bottom: 0.35rem;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.zone-color {
+  position: relative;
+  cursor: pointer;
+}
+
+.zone-color input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+}
+
+.zone-color span[aria-hidden] {
+  display: block;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--surface, #fff);
+  box-shadow: 0 0 0 1px var(--border, #d0d7de);
+}
+
+.zone-color input:checked + span[aria-hidden] {
+  box-shadow: 0 0 0 2px var(--text, #1f2328);
+}
+
+.zone-color input:focus-visible + span[aria-hidden] {
+  outline: 2px solid var(--accent, #2f6fde);
+  outline-offset: 2px;
+}
