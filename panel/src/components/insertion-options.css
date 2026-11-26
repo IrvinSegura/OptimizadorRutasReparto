@@ -1,0 +1,120 @@
+/* The options to place an order on a route, each with the best place for it: the add-to-route dialog and moving a
+   stop between routes (planner) both list them */
+
+.insertion-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-height: min(60vh, 520px);
+  overflow-y: auto;
+}
+
+.insertion-option {
+  all: unset;
+  box-sizing: border-box;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 0.875rem;
+}
+
+/* Beats the global button:hover and :active, which paint the accent color */
+.insertion-option:hover:not(:disabled),
+.insertion-option:active:not(:disabled) {
+  background: var(--surface-hover);
+  color: var(--text);
+  transform: none;
+}
+
+.insertion-option:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.insertion-option.selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--ring);
+}
+
+.insertion-option.warn {
+  border-left: 3px solid var(--warning);
+}
+
+.insertion-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.6rem;
+}
+
+.insertion-head .badge svg {
+  vertical-align: -2px;
+}
+
+.insertion-where {
+  color: var(--text-2);
+}
+
+.insertion-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  font-size: 0.857rem;
+}
+
+.insertion-facts span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.insertion-problems {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  color: var(--warning);
+  font-size: 0.857rem;
+}
+
+.insertion-problems li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.35rem;
+}
+
+.insertion-problems svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.insertion-note {
+  font-size: 0.857rem;
+}
+
+/* Moving a stop by hand: the place on the chosen vehicle and whether it stays fixed there */
+.move-place {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2, var(--surface));
+}
+
+.move-place select {
+  width: 100%;
+}
