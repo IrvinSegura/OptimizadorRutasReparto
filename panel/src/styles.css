@@ -1,0 +1,33 @@
+/* The panel's global styles, one file per part under styles/. The order is the cascade: later parts (responsive
+   rules, then the notices) override earlier ones, so keep it when adding a part.
+
+   Where a rule goes: here (styles/) when classes are used by more than one folder of src/ or by the shell; in a
+   CSS file beside the component when only that folder uses them, imported by that component. A folder never imports
+   another folder's CSS: classes two folders share move to components/ (e.g. components/insertion-options.css) or
+   here. planner.css, monitoring.css and notices.css are named after where they started, but most of their classes
+   are used across screens now; moving the rest out would reorder the cascade against responsive.css.
+
+   Where a moved file lands in the cascade: CSS imported by a lazy screen (everything under App's screen()) loads after
+   all of this; CSS imported by the shell or the sign-in pages (Layout, auth/) loads before it, since main.tsx imports
+   App first. So a rule moves out only when nothing here that it would jump over styles the same elements (e.g. a
+   rule responsive.css overrides stays here). */
+@import './styles/tokens.css';
+@import './styles/base.css';
+@import './styles/buttons.css';
+@import './styles/form-controls.css';
+@import './styles/utilities.css';
+@import './styles/shell.css';
+@import './styles/cards.css';
+@import './styles/fields.css';
+@import './styles/tabs.css';
+@import './styles/feedback.css';
+@import './styles/tables.css';
+@import './styles/dialogs.css';
+@import './styles/toasts.css';
+@import './styles/auth.css';
+@import './styles/dashboard.css';
+@import './styles/maps.css';
+@import './styles/planner.css';
+@import './styles/monitoring.css';
+@import './styles/responsive.css';
+@import './styles/notices.css';
