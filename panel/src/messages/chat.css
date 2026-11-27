@@ -1,0 +1,306 @@
+/* A conversation as chat bubbles: Messages fills its pane with it, Monitoring keeps it short under an incident */
+
+.chat {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-top: 1px solid var(--border);
+  padding-top: 0.6rem;
+  gap: 0.5rem;
+}
+
+.chat.fill {
+  flex: 1;
+  border-top: none;
+  padding-top: 0;
+  gap: 0;
+}
+
+.chat-log {
+  overflow-y: auto;
+  max-height: 18rem;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.chat.fill .chat-log {
+  flex: 1;
+  max-height: none;
+  padding: 1rem 1.5rem 1.25rem;
+}
+
+.chat-empty {
+  color: var(--muted);
+  font-size: 0.86rem;
+  padding: 0.25rem 0;
+}
+
+.chat.fill .chat-empty {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  min-height: 8rem;
+  padding: 1rem;
+}
+
+.chat-messages {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-item {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Inside a list that styles its items as cards (Monitoring's incidents), a message stays a plain line */
+.chat .chat-item {
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  gap: 0;
+  background: none;
+  font-size: inherit;
+}
+
+.chat .chat-item .chat-author,
+.chat .chat-item .chat-day span {
+  color: var(--muted);
+}
+
+.chat-day {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.9rem 0 0.4rem;
+  font-size: 0.857rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+
+.chat-item:first-child .chat-day {
+  margin-top: 0;
+}
+
+.chat-day::before,
+.chat-day::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.chat-day span {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.chat-bubble-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: 0.7rem;
+  animation: chat-in 180ms var(--ease);
+}
+
+.chat-bubble-row.continues {
+  margin-top: 0.2rem;
+}
+
+.chat-bubble-row.mine {
+  align-items: flex-end;
+}
+
+.chat-author {
+  font-size: 0.857rem;
+  font-weight: 600;
+  color: var(--muted);
+  margin: 0 0.6rem 0.2rem;
+}
+
+.chat-bubble {
+  position: relative;
+  max-width: min(78%, 34rem);
+  padding: 0.5rem 0.8rem 0.4rem;
+  border-radius: 14px;
+  border-top-left-radius: 4px;
+  background: var(--surface-3);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  box-shadow: var(--shadow-xs);
+}
+
+.chat-bubble-row.continues .chat-bubble {
+  border-top-left-radius: 14px;
+}
+
+.chat-bubble-row.mine .chat-bubble {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-top-left-radius: 14px;
+  border-top-right-radius: 4px;
+}
+
+.chat-bubble-row.mine.continues .chat-bubble {
+  border-top-right-radius: 14px;
+}
+
+.chat-bubble p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.chat-note {
+  font-size: 0.857rem;
+  opacity: 0.85;
+}
+
+.chat-time {
+  align-self: flex-end;
+  font-size: 0.857rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.chat-bubble-row.mine .chat-time {
+  color: inherit;
+  opacity: 0.75;
+}
+
+/* The box to write in */
+
+.chat-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.chat.fill .chat-composer {
+  padding: 0.75rem 1.5rem 1rem;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.chat-input {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.4rem;
+  padding: 0.3rem 0.3rem 0.3rem 0.85rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  background: var(--surface-2);
+  transition:
+    border-color 120ms var(--ease),
+    box-shadow 120ms var(--ease);
+}
+
+.chat-input:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--ring);
+}
+
+.chat-input textarea {
+  flex: 1;
+  min-height: 2.1rem;
+  max-height: 10rem;
+  resize: none;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  padding: 0.45rem 0;
+  line-height: 1.4;
+  outline: none;
+}
+
+.chat-input textarea:focus {
+  border: none;
+  box-shadow: none;
+  outline: none;
+}
+
+button.chat-send {
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  min-height: 0;
+  padding: 0;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+}
+
+button.chat-send svg.lucide {
+  width: 16px;
+  height: 16px;
+}
+
+.chat-hint {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.857rem;
+  color: var(--faint);
+  padding: 0 0.25rem;
+}
+
+.chat-hint .over {
+  color: var(--danger);
+}
+
+.chat-closed {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 0.857rem;
+  color: var(--muted);
+}
+
+.chat.fill .chat-closed {
+  padding: 0.85rem 1.5rem;
+  border-top: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.chat-closed svg.lucide {
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+
+@keyframes chat-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-bubble-row {
+    animation: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .chat.fill .chat-log,
+  .chat.fill .chat-composer,
+  .chat.fill .chat-closed {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .chat-bubble {
+    max-width: 88%;
+  }
+}
