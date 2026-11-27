@@ -1,0 +1,126 @@
+/* Pre-sales */
+
+.sales-solve {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.sales-solve p {
+  margin: 0;
+}
+
+.sales-solve-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.sales-solve-fields .field {
+  min-width: 12rem;
+}
+
+.sales-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin: 0 0 1rem;
+  font-size: 0.929rem;
+}
+
+.sales-summary button {
+  margin-left: auto;
+}
+
+.sales-empty {
+  margin: 1.5rem 0;
+}
+
+.sales-change {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.sales-day-toolbar {
+  justify-content: space-between;
+}
+
+.sales-routes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 1rem;
+}
+
+.sales-route {
+  padding: 0;
+  overflow: hidden;
+}
+
+.sales-route header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.sales-route header .muted {
+  font-size: 0.857rem;
+}
+
+.sales-route ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sales-route li {
+  display: grid;
+  grid-template-columns: 1.75rem 3.5rem 1fr auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.893rem;
+}
+
+.sales-route li:last-child {
+  border-bottom: 0;
+}
+
+.sales-seq {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.sales-time {
+  color: var(--muted);
+}
+
+/* Names wrap instead of cutting: the rep's store has to be recognizable at a glance */
+.sales-store {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+}
+
+.driver-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* Auto-orders: the settings sit in a fieldset only to turn them off at once for non-administrators */
+.auto-order-fields {
+  border: 0;
+  margin: 0;
+  min-width: 0;
+}

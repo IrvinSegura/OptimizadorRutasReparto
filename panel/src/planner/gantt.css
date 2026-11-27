@@ -1,0 +1,131 @@
+/* The plan's schedule (Gantt) and its legend, then the drag states. Imported by Gantt before drag.css. */
+
+.gantt {
+  overflow-x: auto;
+}
+
+.gantt svg {
+  min-width: 800px;
+  display: block;
+  font-size: 12px;
+  font-family: inherit;
+}
+
+.gantt-grid {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.gantt-tick {
+  fill: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.gantt-label {
+  fill: var(--text);
+  font-size: 12px;
+  font-weight: 520;
+}
+
+.gantt-row {
+  cursor: pointer;
+}
+
+.gantt-row.dimmed {
+  opacity: 0.28;
+}
+
+.gantt-band {
+  fill: transparent;
+}
+
+.gantt-row:hover .gantt-band,
+.gantt-band.selected {
+  fill: var(--surface-3);
+}
+
+.gantt-shift {
+  fill: var(--surface-3);
+  stroke: var(--border-strong);
+  stroke-dasharray: 3 3;
+  rx: 3px;
+}
+
+.gantt-wait {
+  fill: var(--warning-soft);
+  stroke: var(--warning);
+  stroke-width: 0.5;
+}
+
+.gantt-stop.late {
+  stroke: var(--danger);
+  stroke-width: 2.5;
+}
+
+.legend {
+  font-size: 0.857rem;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  margin: 0.75rem 0 0;
+}
+
+.swatch {
+  display: inline-block;
+  width: 14px;
+  height: 10px;
+  border-radius: 3px;
+  margin-left: 0.6rem;
+}
+
+.swatch:first-child {
+  margin-left: 0;
+}
+
+.swatch.shift {
+  background: var(--surface-3);
+  border: 1px dashed var(--border-strong);
+}
+
+.swatch.wait {
+  background: var(--warning-soft);
+  border: 1px solid var(--warning);
+}
+
+.swatch.late {
+  border: 2px solid var(--danger);
+}
+
+.gantt-stop.draggable {
+  cursor: grab;
+}
+
+.gantt.dragging,
+.gantt.dragging .gantt-row {
+  cursor: grabbing;
+}
+
+.gantt-stop.lifted {
+  opacity: 0.3;
+}
+
+.gantt-dragged {
+  opacity: 0.85;
+  stroke: var(--surface);
+  stroke-width: 1.5;
+}
+
+.gantt-insert {
+  fill: var(--accent);
+}
+
+.gantt-drop-label {
+  fill: var(--text);
+  font-size: 11px;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 3px;
+}

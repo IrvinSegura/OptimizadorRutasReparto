@@ -1,0 +1,446 @@
+/* Reorder what is left of a route: current order against the proposed one, and the day's list of proposals */
+
+.reopt,
+.reopt-day,
+.reopt-loading {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+/* Current and proposed side by side, an arrow between them */
+.reopt-compare {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: 0.75rem;
+}
+
+.reopt-arrow {
+  align-self: center;
+  width: 20px;
+  height: 20px;
+  color: var(--faint);
+}
+
+.reopt-summary {
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.reopt-summary.highlight {
+  border-color: var(--success-line);
+  background: var(--success-soft);
+}
+
+.reopt-summary h3 {
+  margin: 0 0 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.reopt-summary dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+  gap: 0.5rem 0.75rem;
+  margin: 0;
+}
+
+.reopt-summary dt {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.reopt-summary dd {
+  margin: 0.1rem 0 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.reopt-summary dd.better {
+  color: var(--success);
+}
+
+.reopt-summary dd.worse {
+  color: var(--danger);
+}
+
+.reopt-warning {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0.6rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--warning);
+}
+
+.reopt-warning svg,
+.reopt-best svg,
+.reopt-note svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.reopt-best {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius);
+  background: var(--neutral-soft);
+  color: var(--text);
+  font-size: 0.875rem;
+}
+
+.reopt-best svg {
+  color: var(--success);
+}
+
+/* The stops ahead in the proposed order */
+.reopt-table-wrap {
+  max-height: min(48vh, 420px);
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.reopt-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.reopt-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 0.5rem 0.75rem;
+  background: var(--neutral-soft);
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.reopt-table td {
+  padding: 0.45rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  vertical-align: middle;
+}
+
+.reopt-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.reopt-table .end {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.reopt-table tr.moved td {
+  background: var(--accent-soft);
+}
+
+.reopt-customer {
+  overflow-wrap: anywhere;
+}
+
+.reopt-position {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 999px;
+  background: var(--neutral-soft);
+  color: var(--text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.reopt-table tr.moved .reopt-position {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.reopt-move {
+  margin-left: 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-soft-text);
+}
+
+.reopt-late,
+.reopt-fixed {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-weight: 600;
+}
+
+.reopt-late {
+  color: var(--danger);
+}
+
+.reopt-fixed {
+  color: var(--success);
+}
+
+.reopt-table td svg {
+  width: 14px;
+  height: 14px;
+  vertical-align: -2px;
+}
+
+.reopt-table td .reopt-fixed svg,
+.reopt-table td span:not(.reopt-late) > svg {
+  color: var(--warning);
+}
+
+.reopt-stale {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--warning-line);
+  border-radius: var(--radius);
+  background: var(--warning-soft);
+  color: var(--warning);
+  font-size: 0.875rem;
+}
+
+.reopt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.reopt-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8125rem;
+}
+
+/* The day: one collapsible row per route that can improve */
+.reopt-day-lead {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.reopt-route-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-height: min(64vh, 620px);
+  overflow-y: auto;
+}
+
+.reopt-route-list > li {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.reopt-route-list > li.open {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+.reopt-route-head {
+  all: unset;
+  box-sizing: border-box;
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: var(--radius);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 0.875rem;
+}
+
+/* Beats the global button:hover and :active, which paint the accent color */
+.reopt-route-head:hover,
+.reopt-route-head:active {
+  background: var(--surface-hover);
+  color: var(--text);
+  transform: none;
+}
+
+.reopt-route-head:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.reopt-route-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--accent-soft-text);
+}
+
+.reopt-route-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.reopt-route-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 1 160px;
+}
+
+.reopt-gains {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.reopt-gain {
+  padding: 0.15rem 0.5rem;
+  border: 1px solid var(--success-line);
+  border-radius: 999px;
+  background: var(--success-soft);
+  color: var(--success);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.reopt-route-body {
+  padding: 0 0.85rem 0.85rem;
+  border-top: 1px solid var(--border);
+  padding-top: 0.85rem;
+}
+
+@media (max-width: 640px) {
+  .reopt-compare {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .reopt-arrow {
+    transform: rotate(90deg);
+    justify-self: center;
+  }
+}
+
+/* Redistributing a broken-down vehicle's stops */
+
+.redist-headline {
+  margin: 0;
+  font-weight: 600;
+}
+
+.redist-headline.none {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.redist-receiver {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.redist-receiver header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding: 0.65rem 0.85rem;
+  background: var(--surface-hover);
+  border-bottom: 1px solid var(--border);
+}
+
+.redist-receiver header > div {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+
+.redist-receiver header strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.redist-receiver header strong svg.lucide {
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+}
+
+.redist-cost {
+  font-size: 0.857rem;
+}
+
+.redist-left {
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--warning-line);
+  background: var(--warning-soft);
+  border-radius: var(--radius);
+}
+
+.redist-left h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  font-size: 0.929rem;
+}
+
+.redist-left h3 svg.lucide {
+  width: 16px;
+  height: 16px;
+  color: var(--warning);
+}
+
+.redist-left p {
+  margin: 0.2rem 0 0.5rem;
+  font-size: 0.857rem;
+}
+
+.redist-left ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.857rem;
+}
+
+.redist-left li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.15rem 1rem;
+}

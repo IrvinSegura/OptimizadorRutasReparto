@@ -1,0 +1,50 @@
+/* Home › the quick actions under the greeting */
+
+.quick-action {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.9rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  text-decoration: none;
+  box-shadow: var(--shadow-xs);
+  transition:
+    border-color 140ms var(--ease),
+    box-shadow 140ms var(--ease),
+    transform 140ms var(--ease);
+}
+
+.quick-action:hover {
+  text-decoration: none;
+  border-color: var(--accent);
+  box-shadow: var(--shadow);
+  transform: translateY(-1px);
+}
+
+.quick-action strong {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.quick-action small {
+  display: block;
+  font-size: 0.857rem;
+  color: var(--muted);
+}
+
+.quick-action > svg.lucide:last-child {
+  margin-left: auto;
+  width: 16px;
+  height: 16px;
+  color: var(--faint);
+  transition: transform 140ms var(--ease);
+}
+
+.quick-action:hover > svg.lucide:last-child {
+  transform: translateX(2px);
+  color: var(--accent);
+}
