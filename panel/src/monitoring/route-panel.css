@@ -1,0 +1,22 @@
+/* Monitoring › the panel of one route beside the live map */
+
+.route-panel {
+  padding: 0;
+  overflow: hidden;
+  animation: rise-in 220ms var(--ease);
+}
+
+.route-panel > .page-header {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  align-items: center;
+}
+
+.route-panel h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.route-panel .data-table th {
+  background: var(--surface-2);
+}
