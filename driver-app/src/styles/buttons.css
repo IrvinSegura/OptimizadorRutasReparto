@@ -1,0 +1,170 @@
+/* ==========================================================================
+   Buttons
+   ========================================================================== */
+
+button,
+.button {
+  font: inherit;
+  font-weight: 620;
+  min-height: 54px;
+  padding: 12px 18px;
+  border-radius: var(--radius);
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--accent-text);
+  cursor: pointer;
+  text-align: center;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: var(--shadow-xs), inset 0 1px 0 rgb(255 255 255 / 12%);
+  transition:
+    background-color 120ms var(--ease),
+    border-color 120ms var(--ease),
+    transform 80ms var(--ease);
+  touch-action: manipulation;
+}
+
+button svg.lucide,
+.button svg.lucide {
+  width: 22px;
+  height: 22px;
+}
+
+button:active:not(:disabled),
+.button:active {
+  background: var(--accent-active);
+  transform: scale(0.985);
+}
+
+/* Off but readable: a faded accent is illegible in the sun */
+button:disabled {
+  background: var(--surface-3);
+  border-color: var(--border);
+  color: var(--muted);
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* Working, not off: keeps its color while the spinner turns */
+button[aria-busy='true']:disabled {
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--accent-text);
+  opacity: 0.85;
+}
+
+.button-hint {
+  margin: -4px 0 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.secondary {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-xs);
+}
+
+.secondary:active:not(:disabled) {
+  background: var(--surface-3);
+}
+
+.danger {
+  background: var(--danger-solid);
+  border-color: var(--danger-solid);
+  color: #fff;
+}
+
+.danger:active:not(:disabled) {
+  background: var(--danger-hover);
+}
+
+.secondary.danger {
+  background: var(--surface);
+  color: var(--danger);
+  border-color: var(--danger-line);
+}
+
+.secondary.danger:active:not(:disabled) {
+  background: var(--danger-soft);
+}
+
+.block {
+  width: 100%;
+}
+
+.lg {
+  min-height: 60px;
+  font-size: 1.05rem;
+}
+
+.small {
+  min-height: 48px;
+  padding: 6px 14px;
+  font-size: 0.92rem;
+  border-radius: 7px;
+}
+
+.small svg.lucide {
+  width: 18px;
+  height: 18px;
+}
+
+.link {
+  min-height: 48px;
+  padding: 4px 8px;
+  background: none;
+  border-color: transparent;
+  color: var(--accent);
+  box-shadow: none;
+}
+
+.link:active:not(:disabled) {
+  background: var(--accent-soft);
+}
+
+.icon-button {
+  width: 48px;
+  min-height: 48px;
+  padding: 0;
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-2);
+  box-shadow: none;
+}
+
+.icon-button:active:not(:disabled) {
+  background: var(--surface-3);
+}
+
+.icon-button svg.lucide {
+  width: 22px;
+  height: 22px;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.spinner {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2.5px solid currentColor;
+  border-right-color: transparent;
+  animation: spin 0.7s linear infinite;
+  flex: none;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

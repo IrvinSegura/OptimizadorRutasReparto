@@ -1,0 +1,106 @@
+/* ==========================================================================
+   Splash and access
+   ========================================================================== */
+
+.splash {
+  min-height: 100dvh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 16px;
+  text-align: center;
+  padding: 24px;
+  color: var(--muted);
+}
+
+.splash img {
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  box-shadow: var(--shadow-lg);
+}
+
+.splash .spinner {
+  color: var(--accent);
+}
+
+.access {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.access-hero {
+  position: relative;
+  overflow: hidden;
+  padding: calc(28px + env(safe-area-inset-top)) 22px 64px;
+  background:
+    radial-gradient(520px 320px at 0% 0%, rgb(26 86 219 / 34%), transparent 65%),
+    #0b1d3a;
+  color: #e7ebf5;
+}
+
+.access-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgb(255 255 255 / 4%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 4%) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: radial-gradient(ellipse at 30% 40%, black 30%, transparent 80%);
+  pointer-events: none;
+}
+
+.access-hero > * {
+  position: relative;
+}
+
+.access-hero .brand {
+  color: #fff;
+  margin-bottom: 28px;
+}
+
+.access-hero h1 {
+  color: #fff;
+  font-size: 1.85rem;
+  letter-spacing: -0.03em;
+}
+
+.access-hero h1 em {
+  font-style: normal;
+  color: #8fb4ff;
+}
+
+.access-hero p {
+  margin-top: 8px;
+  color: #b3c0d4;
+  font-size: 0.98rem;
+  max-width: 34ch;
+}
+
+.access-body {
+  flex: 1;
+  padding: 0 16px calc(24px + env(safe-area-inset-bottom));
+  margin-top: -40px;
+  position: relative;
+}
+
+.access-body .card {
+  box-shadow: var(--shadow-lg);
+}
+
+.access-foot {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin-top: 18px;
+  color: var(--muted);
+  font-size: 0.824rem;
+}
+
+.access-foot svg.lucide {
+  width: 14px;
+  height: 14px;
+}

@@ -1,0 +1,65 @@
+/* ==========================================================================
+   Banners (sync problems, geofence suggestion)
+   ========================================================================== */
+
+.banners {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px 0;
+}
+
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--neutral-line);
+  background: var(--surface);
+  font-size: 0.95rem;
+  box-shadow: var(--shadow-xs);
+}
+
+.banner > svg.lucide {
+  width: 22px;
+  height: 22px;
+}
+
+.banner.danger {
+  background: var(--danger-soft);
+  border-color: var(--danger-line);
+  color: var(--text);
+}
+
+.banner.danger > svg.lucide {
+  color: var(--danger);
+}
+
+.banner.warning {
+  background: var(--warning-soft);
+  border-color: var(--warning-line);
+}
+
+.banner.warning > svg.lucide {
+  color: var(--warning);
+}
+
+.banner.suggest {
+  flex-wrap: wrap;
+  background: var(--accent-soft);
+  border-color: transparent;
+  color: var(--text);
+}
+
+.banner.suggest > svg.lucide {
+  color: var(--accent);
+}
+
+.banner.suggest .row {
+  width: 100%;
+}
+
+.banner.suggest .row button {
+  flex: 1;
+}
