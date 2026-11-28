@@ -1,0 +1,112 @@
+/* ==========================================================================
+   What is happening now: headline, estimate
+   ========================================================================== */
+
+.hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.hero p {
+  color: var(--text-2);
+}
+
+.hero-icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  background: var(--neutral-soft);
+  color: var(--text-2);
+  flex-shrink: 0;
+}
+
+.hero-icon svg.lucide {
+  width: 24px;
+  height: 24px;
+}
+
+/* On its way: the brand color, softer than when the truck comes next */
+.tone-info .hero-icon {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.tone-accent {
+  border-color: var(--accent);
+}
+
+.tone-accent .hero-icon {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.tone-success .hero-icon {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.tone-danger .hero-icon {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.eta {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.eta small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.eta strong {
+  font-size: 1.6rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+/* Words instead of an hour: kept narrow so on a phone the headline beside it is not squeezed to a word per line */
+.eta strong.eta-soon {
+  display: block;
+  max-width: 7em;
+  margin-left: auto;
+  font-size: 1.05rem;
+  letter-spacing: 0;
+}
+
+/* On a phone the estimate gets its own row under the headline: beside it, "LLEGA CERCA DE" left the headline about
+   100px and broke "¡Vamos hacia ti!" in two (seen by the phone-size checks in e2e/) */
+@media (max-width: 480px) {
+  .hero {
+    flex-wrap: wrap;
+  }
+
+  .hero > .grow {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .eta {
+    display: flex;
+    flex-basis: 100%;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    text-align: left;
+  }
+
+  .eta strong.eta-soon {
+    max-width: none;
+    margin-left: 0;
+  }
+}
