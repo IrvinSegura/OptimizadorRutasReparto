@@ -1,0 +1,180 @@
+/* ==========================================================================
+   Design tokens
+   ========================================================================== */
+
+:root {
+  /* Surfaces */
+  --bg: #f3f5f8;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --surface-3: #eef1f5;
+  --surface-hover: #f4f6f9;
+  --overlay: rgb(15 23 42 / 45%);
+
+  /* Lines */
+  --border: #e2e6ec;
+  --border-strong: #cbd2db;
+
+  /* Text */
+  --text: #0f172a;
+  --text-2: #3f4b5e;
+  --muted: #5a6577;
+  --faint: #6b7587;
+
+  /* Brand */
+  --accent: #1a56db;
+  --accent-hover: #1747b8;
+  --accent-active: #133a96;
+  --accent-text: #ffffff;
+  --accent-soft: #edf3ff;
+  --accent-soft-text: #1747b8;
+  --ring: rgb(26 86 219 / 26%);
+
+  /* Status */
+  --success: #079455;
+  --success-soft: #ecfdf3;
+  --success-line: #abefc6;
+  --warning: #b54708;
+  --warning-soft: #fffaeb;
+  --warning-line: #fedf89;
+  --danger: #d92d20;
+  --danger-hover: #b42318;
+  --danger-soft: #fef3f2;
+  --danger-line: #fecdca;
+  --info: #1570ef;
+  --info-soft: #eff8ff;
+  --info-line: #b2ddff;
+  --neutral-soft: #f2f4f7;
+  --neutral-line: #e4e7ec;
+
+  /* Sidebar */
+  --side-bg: #0b1d3a;
+  --side-text: #c9d3e3;
+  --side-muted: #8193ae;
+  --side-hover: rgb(255 255 255 / 6%);
+  --side-active: rgb(255 255 255 / 9%);
+  --side-border: rgb(255 255 255 / 8%);
+  --side-accent: #7aa5ff;
+  --side-scroll: rgb(255 255 255 / 16%);
+
+  /* Scrollbars: thin and faint, a little stronger under the pointer */
+  --scroll-thumb: rgb(15 23 42 / 14%);
+  --scroll-thumb-hover: rgb(15 23 42 / 30%);
+
+  /* Shape and depth */
+  --radius-xs: 3px;
+  --radius-sm: 5px;
+  --radius: 8px;
+  --radius-lg: 10px;
+  --shadow-xs: 0 1px 2px rgb(16 24 40 / 5%);
+  --shadow-sm: 0 1px 3px rgb(16 24 40 / 8%), 0 1px 2px rgb(16 24 40 / 4%);
+  --shadow: 0 4px 8px -2px rgb(16 24 40 / 8%), 0 2px 4px -2px rgb(16 24 40 / 4%);
+  --shadow-lg: 0 16px 24px -6px rgb(15 23 42 / 12%), 0 6px 8px -4px rgb(15 23 42 / 5%);
+  --shadow-xl: 0 24px 48px -12px rgb(16 24 40 / 22%);
+
+  /* Layout */
+  --sidebar-width: 248px;
+  --sidebar-collapsed: 68px;
+  --topbar-height: 60px;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+
+  color-scheme: light;
+  font-family: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-feature-settings: 'cv11', 'ss01', 'ss03';
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+:root[data-theme='dark'] {
+  --bg: #0a0d14;
+  --surface: #11151e;
+  --surface-2: #151a25;
+  --surface-3: #1b2130;
+  --surface-hover: #181e2b;
+  --overlay: rgb(2 4 10 / 70%);
+
+  --border: #232a38;
+  --border-strong: #313a4c;
+
+  --text: #eef1f6;
+  --text-2: #b4bccb;
+  --muted: #98a2b6;
+  --faint: #7d889c;
+
+  --accent: #4d8dff;
+  --accent-hover: #6a9fff;
+  --accent-active: #85b0ff;
+  --accent-text: #06101f;
+  --accent-soft: rgb(77 141 255 / 14%);
+  --accent-soft-text: #93bbff;
+  --ring: rgb(77 141 255 / 35%);
+
+  --success: #3ccb7f;
+  --success-soft: rgb(60 203 127 / 12%);
+  --success-line: rgb(60 203 127 / 30%);
+  --warning: #f5b546;
+  --warning-soft: rgb(245 181 70 / 12%);
+  --warning-line: rgb(245 181 70 / 30%);
+  --danger: #ff6b5f;
+  --danger-hover: #ff8579;
+  --danger-soft: rgb(255 107 95 / 12%);
+  --danger-line: rgb(255 107 95 / 32%);
+  --info: #53a8ff;
+  --info-soft: rgb(83 168 255 / 12%);
+  --info-line: rgb(83 168 255 / 30%);
+  --neutral-soft: rgb(255 255 255 / 6%);
+  --neutral-line: rgb(255 255 255 / 10%);
+
+  --side-bg: #08142a;
+  --side-border: rgb(255 255 255 / 6%);
+
+  --scroll-thumb: rgb(255 255 255 / 12%);
+  --scroll-thumb-hover: rgb(255 255 255 / 26%);
+
+  --shadow-xs: 0 1px 2px rgb(0 0 0 / 30%);
+  --shadow-sm: 0 1px 3px rgb(0 0 0 / 40%);
+  --shadow: 0 4px 12px rgb(0 0 0 / 40%);
+  --shadow-lg: 0 20px 32px -8px rgb(0 0 0 / 55%);
+  --shadow-xl: 0 28px 56px -12px rgb(0 0 0 / 65%);
+
+  color-scheme: dark;
+}
+
+/* Every scrolling area gets a thin, quiet bar on a clear track instead of the system's wide one with arrows */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scroll-thumb) transparent;
+}
+
+*:hover {
+  scrollbar-color: var(--scroll-thumb-hover) transparent;
+}
+
+/* Browsers without the standard properties (Safari) */
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--scroll-thumb);
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background-clip: padding-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--scroll-thumb-hover);
+  }
+}

@@ -1,0 +1,1006 @@
+/* ==========================================================================
+   Shell: sidebar + topbar
+   ========================================================================== */
+
+.shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  transition: grid-template-columns 200ms var(--ease);
+}
+
+.shell.collapsed {
+  grid-template-columns: var(--sidebar-collapsed) minmax(0, 1fr);
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  background: var(--side-bg);
+  color: var(--side-text);
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--side-border);
+  z-index: 30;
+  overflow: hidden;
+}
+
+/* Brand and the collapse button share the top row */
+.sidebar-head {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  height: var(--topbar-height);
+  padding-right: 0.6rem;
+  border-bottom: 1px solid var(--side-border);
+  flex: none;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  height: 100%;
+  padding: 0 0.4rem 0 1.1rem;
+  color: #fff;
+  text-decoration: none;
+  flex: 1;
+  min-width: 0;
+}
+
+button.sidebar-toggle {
+  flex: none;
+  width: 32px;
+  min-height: 32px;
+  padding: 0;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--side-muted);
+  border-radius: 7px;
+}
+
+button.sidebar-toggle:hover:not(:disabled) {
+  background: var(--side-hover);
+  border-color: transparent;
+  color: #fff;
+}
+
+button.sidebar-toggle svg.lucide {
+  width: 18px;
+  height: 18px;
+}
+
+.sidebar-brand:hover {
+  text-decoration: none;
+}
+
+.sidebar-brand img {
+  flex: none;
+}
+
+.sidebar-brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  min-width: 0;
+}
+
+.sidebar-brand-text strong {
+  font-size: 0.95rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.sidebar-brand-text small {
+  font-size: 0.857rem;
+  color: var(--side-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar-nav {
+  flex: 1;
+  overflow-y: auto;
+  /* The bar shows only while the pointer is over the menu */
+  scrollbar-color: transparent transparent;
+  padding: 0.9rem 0.7rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.sidebar-nav:hover,
+.sidebar-nav:focus-within {
+  scrollbar-color: var(--side-scroll) transparent;
+}
+
+.nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nav-group-label {
+  font-size: 0.786rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--side-muted);
+  padding: 0 0.65rem 0.4rem;
+  white-space: nowrap;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0 0.65rem;
+  height: 38px;
+  border-radius: 6px;
+  color: var(--side-text);
+  font-weight: 500;
+  font-size: 0.875rem;
+  text-decoration: none;
+  position: relative;
+  white-space: nowrap;
+  transition:
+    background-color 120ms var(--ease),
+    color 120ms var(--ease);
+}
+
+.nav-link svg.lucide {
+  width: 18px;
+  height: 18px;
+  color: var(--side-muted);
+  transition: color 120ms var(--ease);
+}
+
+.nav-link:hover {
+  background: var(--side-hover);
+  color: #fff;
+  text-decoration: none;
+}
+
+.nav-link:hover svg.lucide {
+  color: #fff;
+}
+
+.nav-link.active {
+  background: var(--side-active);
+  color: #fff;
+}
+
+.nav-link.active svg.lucide {
+  color: var(--side-accent);
+}
+
+.nav-link.active::before {
+  content: '';
+  position: absolute;
+  left: -0.7rem;
+  top: 9px;
+  bottom: 9px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--side-accent);
+}
+
+.nav-link:focus-visible {
+  box-shadow: 0 0 0 2px var(--side-accent);
+}
+
+.nav-link .nav-badge {
+  margin-left: auto;
+  font-size: 0.75rem;
+  font-weight: 650;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  display: inline-grid;
+  place-items: center;
+  background: rgb(255 107 95 / 18%);
+  color: #ff9a90;
+}
+
+.sidebar-footer {
+  border-top: 1px solid var(--side-border);
+  padding: 0.7rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: none;
+}
+
+/* Collapsed, the logo and the button stack so both stay in reach */
+.shell.collapsed .sidebar-head {
+  flex-direction: column;
+  justify-content: center;
+  height: auto;
+  padding: 0.7rem 0 0.6rem;
+  gap: 0.4rem;
+}
+
+.shell.collapsed .sidebar-brand {
+  padding: 0;
+  justify-content: center;
+  flex: none;
+  height: 40px;
+}
+
+.shell.collapsed .sidebar-brand-text,
+.shell.collapsed .nav-group-label,
+.shell.collapsed .nav-text,
+.shell.collapsed .nav-badge {
+  display: none;
+}
+
+.shell.collapsed .nav-link {
+  justify-content: center;
+  padding: 0;
+}
+
+.shell.collapsed .nav-group {
+  border-top: 1px solid var(--side-border);
+  padding-top: 0.8rem;
+}
+
+.shell.collapsed .nav-group:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+
+.main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: var(--topbar-height);
+  display: grid;
+  /* The sides never squeeze their content; the search takes what is left, centered while there is room */
+  grid-template-columns: minmax(max-content, 1fr) minmax(260px, 720px) minmax(max-content, 1fr);
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0 1.5rem;
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  backdrop-filter: saturate(1.6) blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar-crumbs {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.875rem;
+  color: var(--muted);
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.topbar-crumbs strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.topbar-crumbs svg.lucide {
+  width: 14px;
+  height: 14px;
+  color: var(--faint);
+}
+
+.topbar-start,
+.topbar-end {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.topbar-end {
+  justify-content: flex-end;
+}
+
+/* Top bar search: a real field, wide, with its results dropping down right under it */
+.search {
+  position: relative;
+  width: 100%;
+}
+
+.search-toggle {
+  display: none;
+}
+
+.search-field {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  height: 38px;
+  padding: 0 0.5rem 0 0.8rem;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  transition: border-color 120ms var(--ease), box-shadow 120ms var(--ease), background 120ms var(--ease);
+}
+
+.search-field:hover {
+  border-color: var(--border-strong);
+}
+
+.search.open .search-field,
+.search-field:focus-within {
+  background: var(--surface);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--ring);
+}
+
+.search-field > svg.lucide {
+  width: 17px;
+  height: 17px;
+  color: var(--muted);
+  flex: none;
+}
+
+.search-field input {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  font-size: 0.875rem;
+}
+
+.search-field input:focus {
+  box-shadow: none;
+  outline: none;
+}
+
+.search-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 40;
+  min-width: 420px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xl);
+  overflow: hidden;
+  animation: drop-in 140ms var(--ease);
+}
+
+@keyframes drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.topbar-clock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  padding-right: 0.25rem;
+}
+
+.topbar-clock strong {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.topbar-clock small {
+  font-size: 0.857rem;
+  color: var(--muted);
+}
+
+.topbar-divider {
+  width: 1px;
+  height: 24px;
+  background: var(--border);
+}
+
+.mobile-only {
+  display: none;
+}
+
+/* User menu */
+
+.menu {
+  position: relative;
+}
+
+/* The account at the foot of the sidebar */
+.menu-side {
+  width: 100%;
+}
+
+button.sidebar-account {
+  width: 100%;
+  justify-content: flex-start;
+  min-height: 46px;
+  padding: 0 0.5rem;
+  color: var(--side-text);
+  border-radius: 8px;
+}
+
+button.sidebar-account:hover:not(:disabled),
+button.sidebar-account[aria-expanded='true'] {
+  background: var(--side-hover);
+  color: #fff;
+}
+
+button.sidebar-account .account-name {
+  min-width: 0;
+  flex: 1;
+}
+
+button.sidebar-account .account-name strong,
+button.sidebar-account .account-name small {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+button.sidebar-account .account-name strong {
+  color: #fff;
+}
+
+button.sidebar-account .account-name small {
+  color: var(--side-muted);
+}
+
+button.sidebar-account svg.sidebar-account-icon {
+  width: 15px;
+  height: 15px;
+  color: var(--side-muted);
+  flex: none;
+}
+
+.shell.collapsed button.sidebar-account {
+  justify-content: center;
+  padding: 0;
+}
+
+.shell.collapsed button.sidebar-account .account-name,
+.shell.collapsed button.sidebar-account svg.sidebar-account-icon {
+  display: none;
+}
+
+/* Opens right above the account, as wide as the sidebar; fixed, since the sidebar clips what overflows it */
+.menu-panel.menu-panel-side {
+  position: fixed;
+  top: auto;
+  right: auto;
+  left: 10px;
+  bottom: 70px;
+  width: calc(var(--sidebar-width) - 20px);
+  min-width: 0;
+  color: var(--text);
+  transform-origin: bottom left;
+}
+
+/* A collapsed sidebar is too narrow to hold it: it grows past its edge, still above the account */
+.shell.collapsed .menu-panel.menu-panel-side {
+  width: 260px;
+}
+
+.avatar-button {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--text);
+  padding: 0 0.4rem 0 0.25rem;
+  gap: 0.6rem;
+  min-height: 40px;
+}
+
+.avatar-button:hover:not(:disabled) {
+  background: var(--surface-3);
+  border-color: transparent;
+}
+
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  font-size: 0.78rem;
+  font-weight: 650;
+  color: #fff;
+  background: var(--accent);
+  flex: none;
+  letter-spacing: 0.02em;
+}
+
+.avatar-button .account-name {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.2;
+  text-align: left;
+}
+
+.avatar-button .account-name strong {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.avatar-button .account-name small {
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-weight: 450;
+}
+
+.menu-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  min-width: 260px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  padding: 0.35rem;
+  z-index: 50;
+  animation: pop-in 140ms var(--ease);
+}
+
+.menu-header {
+  padding: 0.6rem 0.65rem 0.7rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0.35rem;
+  display: flex;
+  gap: 0.7rem;
+  align-items: center;
+}
+
+.menu-header strong {
+  display: block;
+  font-size: 0.875rem;
+}
+
+.menu-header small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.857rem;
+}
+
+.menu-label {
+  font-size: 0.786rem;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--faint);
+  padding: 0.45rem 0.65rem 0.25rem;
+}
+
+.menu-item {
+  width: 100%;
+  justify-content: flex-start;
+  background: transparent;
+  border-color: transparent;
+  color: var(--text);
+  box-shadow: none;
+  font-weight: 480;
+  min-height: 34px;
+  padding: 0 0.65rem;
+  border-radius: 6px;
+}
+
+.menu-item:hover:not(:disabled) {
+  background: var(--surface-3);
+  border-color: transparent;
+}
+
+.menu-item svg.lucide {
+  color: var(--muted);
+}
+
+.menu-item.danger {
+  color: var(--danger);
+  background: transparent;
+  border-color: transparent;
+}
+
+.menu-item.danger:hover:not(:disabled) {
+  background: var(--danger-soft);
+  border-color: transparent;
+}
+
+.menu-item.danger svg.lucide {
+  color: var(--danger);
+}
+
+.menu-item .check-mark {
+  margin-left: auto;
+  color: var(--accent);
+}
+
+.menu-separator {
+  height: 1px;
+  background: var(--border);
+  margin: 0.35rem 0;
+}
+
+.segmented {
+  display: flex;
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 2px;
+  margin: 0.15rem 0.35rem 0.35rem;
+}
+
+.segmented button {
+  flex: 1;
+  background: transparent;
+  color: var(--muted);
+  border-color: transparent;
+  box-shadow: none;
+  min-height: 28px;
+  font-size: 0.857rem;
+  padding: 0 0.5rem;
+  border-radius: 6px;
+}
+
+.segmented button:hover:not(:disabled) {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text);
+}
+
+.segmented button[aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+}
+
+.segmented button svg.lucide {
+  width: 14px;
+  height: 14px;
+}
+
+/* Content */
+
+.content {
+  flex: 1;
+  padding: 1.75rem 1.75rem 3rem;
+  width: 100%;
+  max-width: 1680px;
+  margin: 0 auto;
+  animation: fade-in 200ms var(--ease);
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem 1.5rem;
+  flex-wrap: wrap;
+}
+
+.page-header > div:first-child {
+  min-width: 0;
+}
+
+.page-header p {
+  margin: 0.3rem 0 0;
+}
+
+.page-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.857rem;
+  font-weight: 560;
+  color: var(--muted);
+  margin-bottom: 0.4rem !important;
+}
+
+.page-eyebrow svg.lucide {
+  width: 14px;
+  height: 14px;
+}
+
+.page-description {
+  color: var(--muted);
+  max-width: 72ch;
+}
+
+.breadcrumbs {
+  font-size: 0.857rem;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.4rem !important;
+}
+
+.breadcrumbs a {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.breadcrumbs a:hover {
+  color: var(--accent);
+}
+
+.breadcrumbs svg.lucide {
+  width: 13px;
+  height: 13px;
+  color: var(--faint);
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.toolbar {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+.toolbar.end {
+  justify-content: flex-end;
+}
+
+.toolbar-note {
+  margin: 0 0 0.5rem;
+}
+
+.filter-bar {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.85rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-xs);
+}
+
+.filter-bar .field {
+  min-width: 170px;
+}
+
+.filter-bar .grow .field {
+  width: 100%;
+}
+
+.filter-bar .field.grow {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+/* A row of its own, under the other filters, so its chips stay on one line */
+.filter-bar .field.full {
+  flex-basis: 100%;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+
+/* Filter chips: one choice at a time, the active one filled */
+.chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+button.chip {
+  min-height: 34px;
+  padding: 0 0.8rem;
+  gap: 0.4rem;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-2);
+  border: 1px solid var(--border-strong);
+  box-shadow: none;
+  font-size: 0.857rem;
+  font-weight: 520;
+}
+
+button.chip:hover:not(:disabled) {
+  background: var(--surface-hover);
+  border-color: var(--faint);
+  color: var(--text);
+}
+
+button.chip[aria-pressed='true'],
+button.chip[aria-pressed='true']:hover:not(:disabled) {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-soft-text);
+  font-weight: 600;
+}
+
+.chip-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--faint);
+  flex: none;
+}
+
+.chip.tone-info .chip-dot {
+  background: var(--info);
+}
+
+.chip.tone-success .chip-dot {
+  background: var(--success);
+}
+
+.chip.tone-warning .chip-dot {
+  background: var(--warning);
+}
+
+.chip.tone-danger .chip-dot {
+  background: var(--danger);
+}
+
+/* The chips past the first few, in a small menu under "Más" */
+.chip-filter {
+  align-items: center;
+}
+
+.chip-more {
+  flex: none;
+}
+
+.chip-more-count {
+  font-size: 0.75rem;
+  font-weight: 650;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  display: inline-grid;
+  place-items: center;
+  background: var(--surface-3);
+  color: var(--muted);
+}
+
+.chip-chevron {
+  width: 14px;
+  height: 14px;
+  margin-right: -0.2rem;
+  transition: transform 140ms var(--ease);
+}
+
+.chip-chevron.open {
+  transform: rotate(180deg);
+}
+
+.menu-panel.chip-menu {
+  left: 0;
+  right: auto;
+  min-width: 200px;
+}
+
+.chip-menu-item {
+  gap: 0.55rem;
+}
+
+.chip-menu-item.tone-info .chip-dot {
+  background: var(--info);
+}
+
+.chip-menu-item.tone-success .chip-dot {
+  background: var(--success);
+}
+
+.chip-menu-item.tone-warning .chip-dot {
+  background: var(--warning);
+}
+
+.chip-menu-item.tone-danger .chip-dot {
+  background: var(--danger);
+}
+
+.chip-menu-item[aria-checked='true'] {
+  background: var(--accent-soft);
+  color: var(--accent-soft-text);
+  font-weight: 600;
+}
+
+/* Sticky bar that keeps a long form's main action in reach */
+.save-bar {
+  position: sticky;
+  bottom: 1rem;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem 0.75rem 0.7rem 1.1rem;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+}
+
+/* Date navigator: ‹ [date] › Hoy */
+
+.date-nav-wrap {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 0.5rem;
+}
+
+.date-nav {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+
+.date-nav > button {
+  background: transparent;
+  color: var(--text-2);
+  border: none;
+  box-shadow: none;
+  border-radius: 7px;
+  min-height: 34px;
+  padding: 0 0.5rem;
+}
+
+.date-nav > button:hover:not(:disabled) {
+  background: var(--surface-3);
+  color: var(--text);
+}
+
+/* The calendar button sits flush between the arrows */
+.date-nav button.date-nav-day {
+  width: auto;
+  min-width: 212px;
+  min-height: 34px;
+  border: none;
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  border-radius: 0;
+  box-shadow: none;
+  font-weight: 560;
+}
+
+.date-nav button.date-nav-day:focus-visible,
+.date-nav button.date-nav-day[aria-expanded='true'] {
+  box-shadow: inset 0 0 0 2px var(--ring);
+  border-radius: 0;
+}
+
+.date-nav-wrap .date-today {
+  min-height: 36px;
+  font-size: 0.857rem;
+  padding: 0 0.8rem;
+}
