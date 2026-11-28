@@ -1,0 +1,100 @@
+/* ==========================================================================
+   Photos and signature
+   ========================================================================== */
+
+.photos {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.photo {
+  position: relative;
+  width: 92px;
+  height: 92px;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text-2);
+  box-shadow: none;
+}
+
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo.add {
+  flex-direction: column;
+  gap: 4px;
+  border: 1.5px dashed var(--border-strong);
+  color: var(--accent);
+  font-size: 0.824rem;
+  font-weight: 620;
+}
+
+.photo.add:active:not(:disabled) {
+  background: var(--accent-soft);
+}
+
+.photo .remove {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-content: center;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 65%);
+  color: #fff;
+}
+
+/* The visible circle stays compact; the touch area is 48px */
+.photo .remove::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+
+.photo .remove svg.lucide {
+  width: 18px;
+  height: 18px;
+}
+
+.signature {
+  width: 100%;
+  height: 190px;
+  background: #fff;
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius);
+  touch-action: none;
+}
+
+.signature.accepted {
+  border: 2px solid var(--success-solid);
+}
+
+.signature-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.saved {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--success);
+  font-weight: 620;
+}
+
+.saved svg.lucide {
+  width: 20px;
+  height: 20px;
+}

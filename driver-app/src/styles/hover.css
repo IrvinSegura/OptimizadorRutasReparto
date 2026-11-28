@@ -1,0 +1,88 @@
+/* ==========================================================================
+   Pointer devices: hover feedback (phones only get :active)
+   ========================================================================== */
+
+@media (hover: hover) {
+  button:hover:not(:disabled),
+  .button:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+  }
+
+  .secondary:hover:not(:disabled),
+  .button.secondary:hover {
+    background: var(--surface-hover);
+    border-color: var(--border-strong);
+  }
+
+  .danger:hover:not(:disabled) {
+    background: var(--danger-hover);
+    border-color: var(--danger-hover);
+  }
+
+  .secondary.danger:hover:not(:disabled) {
+    background: var(--danger-soft);
+    border-color: var(--danger-line);
+  }
+
+  .link:hover:not(:disabled),
+  .icon-button:hover:not(:disabled) {
+    background: var(--surface-3);
+    border-color: transparent;
+  }
+
+  .topbar .icon-button:hover:not(:disabled) {
+    background: var(--bar-hover);
+    color: var(--bar-text);
+  }
+
+  .back-button:hover:not(:disabled) {
+    background: var(--surface-hover);
+    border-color: var(--border-strong);
+    color: var(--text);
+  }
+
+  .stop-row:hover:not(:disabled) {
+    background: var(--surface-hover);
+  }
+
+  .stops li.next .stop-row:hover:not(:disabled) {
+    background: var(--accent-soft);
+  }
+
+  .stop-row:hover .chevron {
+    color: var(--text-2);
+    transform: translateX(2px);
+  }
+
+  .segmented button:hover:not(:disabled):not(.selected) {
+    background: transparent;
+    border-color: transparent;
+    color: var(--text);
+  }
+
+  .segmented .selected:hover:not(:disabled) {
+    background: var(--surface);
+    border-color: var(--border);
+  }
+
+  .choices button:hover:not(:disabled):not(.selected) {
+    background: var(--surface-hover);
+    border-color: var(--border-strong);
+  }
+
+  .choices button.selected:hover:not(:disabled) {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+  }
+
+  .photo:hover:not(:disabled) {
+    background: var(--surface-3);
+    border-color: var(--border-strong);
+  }
+
+  .photo.add:hover:not(:disabled) {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+  }
+}

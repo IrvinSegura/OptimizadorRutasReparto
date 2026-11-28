@@ -1,0 +1,239 @@
+/* ==========================================================================
+   Stop list
+   ========================================================================== */
+
+.list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  margin-top: 6px;
+}
+
+.list-head h2 {
+  font-size: 1.1rem;
+}
+
+/* One list, a timeline through the stops: the order reads at a glance */
+.stops {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-xs);
+  overflow: hidden;
+}
+
+.stops li {
+  position: relative;
+}
+
+.stops li + li {
+  border-top: 1px solid var(--border);
+}
+
+.stops li::before {
+  content: '';
+  position: absolute;
+  left: 34px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--border);
+}
+
+.stops li:first-child::before {
+  top: 50%;
+}
+
+.stops li:last-child::before {
+  bottom: 50%;
+}
+
+.stops li:only-child::before {
+  display: none;
+}
+
+.stop-row {
+  position: relative;
+  width: 100%;
+  min-height: 78px;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 12px 14px 16px;
+  text-align: left;
+  font-weight: inherit;
+  background: transparent;
+  color: var(--text);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.stop-row:active:not(:disabled) {
+  background: var(--surface-hover);
+  transform: none;
+}
+
+.stops .sequence {
+  position: relative;
+  z-index: 1;
+  box-shadow: 0 0 0 4px var(--surface);
+}
+
+.stop-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stop-line {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.stop-line strong {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 640;
+}
+
+.stop-time {
+  flex: none;
+  font-size: 0.95rem;
+  font-weight: 650;
+  color: var(--text-2);
+}
+
+.stop-address {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.stop-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin-top: 5px;
+}
+
+.stop-meta .badge {
+  font-size: 0.72rem;
+  padding: 4px 8px;
+}
+
+.stop-window {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 0.824rem;
+}
+
+.stop-window svg.lucide {
+  width: 13px;
+  height: 13px;
+}
+
+.stop-amount {
+  margin-left: auto;
+  font-size: 0.86rem;
+  font-weight: 680;
+  color: var(--text);
+}
+
+.stop-row .chevron {
+  width: 18px;
+  height: 18px;
+  color: var(--faint);
+}
+
+.stops li.closed .stop-line strong {
+  color: var(--text-2);
+}
+
+.stops li.closed .stop-time {
+  color: var(--muted);
+}
+
+.stops li.next .stop-row {
+  background: var(--accent-soft);
+}
+
+.stops li.next .stop-row::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--accent);
+}
+
+.stops li.next .sequence {
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+.sequence {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-content: center;
+  font-weight: 700;
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+  background: var(--surface-3);
+  color: var(--text-2);
+}
+
+.sequence svg.lucide {
+  width: 20px;
+  height: 20px;
+}
+
+.next .sequence {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.status-arrived .sequence {
+  background: var(--info);
+  color: #fff;
+}
+
+.status-delivered .sequence {
+  background: var(--success-solid);
+  color: #fff;
+}
+
+.status-partially_delivered .sequence,
+.status-skipped .sequence {
+  background: var(--warning-solid);
+  color: #fff;
+}
+
+.status-failed .sequence {
+  background: var(--danger-solid);
+  color: #fff;
+}
+
+.status-cancelled .sequence {
+  background: var(--neutral-line);
+  color: var(--muted);
+}

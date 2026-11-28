@@ -1,0 +1,63 @@
+/* ==========================================================================
+   Design tokens, light and dark (prefers-color-scheme)
+   ========================================================================== */
+
+:root {
+  --bg: #f3f5f8;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --border: #e2e6ec;
+  --border-strong: #cbd2db;
+  --text: #0f172a;
+  --text-2: #3f4b5e;
+  --muted: #5f6b7d;
+  --accent: #1a56db;
+  --accent-hover: #1747b8;
+  --accent-soft: #edf3ff;
+  --accent-text: #ffffff;
+  --accent-ink: var(--accent);
+  --navy: #0b1d3a;
+  --success: #079455;
+  --success-soft: #ecfdf3;
+  --danger: #d92d20;
+  --danger-soft: #fef3f2;
+  /* Text on the soft fills and on white: the brighter tones above stay for icons and borders (WCAG AA, 4.5:1) */
+  --success-ink: #067647;
+  --danger-ink: #b42318;
+  --info: #1570ef;
+  --info-soft: #eff8ff;
+  --neutral-soft: #f2f4f7;
+  --star: #f5a524;
+  --radius: 12px;
+  --shadow: 0 1px 2px rgb(16 24 40 / 5%), 0 4px 12px -4px rgb(16 24 40 / 8%);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b1220;
+    --surface: #111a2b;
+    --surface-2: #162236;
+    --border: #22304a;
+    --border-strong: #2f3f5d;
+    --text: #e6ebf3;
+    --text-2: #c2cbda;
+    --muted: #8d9ab0;
+    --accent: #4d8dff;
+    --accent-hover: #6fa3ff;
+    --accent-soft: rgb(77 141 255 / 14%);
+    --accent-text: #06101f;
+    --navy: #08142a;
+    --success: #32d583;
+    --success-soft: rgb(50 213 131 / 12%);
+    --danger: #f97066;
+    --danger-soft: rgb(249 112 102 / 12%);
+    --success-ink: var(--success);
+    --danger-ink: var(--danger);
+    --info: #53b1fd;
+    --info-soft: rgb(83 177 253 / 12%);
+    --neutral-soft: #1a2538;
+    --shadow: 0 1px 3px rgb(0 0 0 / 40%);
+    color-scheme: dark;
+  }
+}

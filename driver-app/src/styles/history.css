@@ -1,0 +1,75 @@
+/* History */
+
+.history {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.history-day {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.history-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.history-head strong::first-letter {
+  text-transform: uppercase;
+}
+
+.history-head span,
+.history-stats .stat,
+.history-facts dt {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.history-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  font-size: 0.95rem;
+}
+
+.history-stats .ok,
+.history-facts .ok {
+  color: var(--success);
+}
+
+.history-stats .bad,
+.history-facts .bad {
+  color: var(--danger);
+}
+
+.history-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px 12px;
+  margin: 0;
+}
+
+.history-facts dt {
+  color: var(--muted);
+  font-size: 0.824rem;
+}
+
+.history-facts dd {
+  margin: 0;
+}
+
+.history-day svg.lucide {
+  width: 16px;
+  height: 16px;
+}

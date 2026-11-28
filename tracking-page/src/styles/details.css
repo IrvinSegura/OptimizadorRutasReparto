@@ -1,0 +1,35 @@
+/* ==========================================================================
+   Delivery details
+   ========================================================================== */
+
+.details dl {
+  margin: 12px 0 0;
+  display: grid;
+  gap: 10px;
+}
+
+.details dl > div {
+  display: grid;
+  gap: 2px;
+}
+
+.details dt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.details dt svg.lucide {
+  width: 14px;
+  height: 14px;
+}
+
+.details dd {
+  margin: 0;
+  color: var(--text);
+}

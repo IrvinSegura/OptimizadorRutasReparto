@@ -1,0 +1,88 @@
+/* ==========================================================================
+   Toasts
+   ========================================================================== */
+
+.toasts {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  width: min(380px, calc(100vw - 2rem));
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  padding: 0.85rem 0.85rem 0.85rem 1rem;
+  animation: pop-in 220ms var(--ease);
+  position: relative;
+  overflow: hidden;
+}
+
+.toast::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--toast-color, var(--accent));
+}
+
+.toast > svg.lucide {
+  width: 18px;
+  height: 18px;
+  color: var(--toast-color, var(--accent));
+  margin-top: 1px;
+}
+
+.toast.success {
+  --toast-color: var(--success);
+}
+
+.toast.error {
+  --toast-color: var(--danger);
+}
+
+.toast.info {
+  --toast-color: var(--info);
+}
+
+.toast-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.toast-text strong {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.toast-text span {
+  display: block;
+  font-size: 0.857rem;
+  color: var(--muted);
+  margin-top: 0.1rem;
+}
+
+.toast .icon-button {
+  min-height: 26px;
+  width: 26px;
+  margin: -0.2rem -0.2rem 0 0;
+}
+
+.toast .icon-button svg.lucide {
+  width: 15px;
+  height: 15px;
+}

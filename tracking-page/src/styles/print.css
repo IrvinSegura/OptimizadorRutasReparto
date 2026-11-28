@@ -1,0 +1,23 @@
+/* ==========================================================================
+   Print: only the receipt and the details
+   ========================================================================== */
+
+@media print {
+  .map,
+  .map-caption,
+  .rating,
+  .steps,
+  .requests,
+  .contact,
+  .visits,
+  .quiet-link,
+  button.small,
+  .footer {
+    display: none !important;
+  }
+
+  .card {
+    box-shadow: none;
+    break-inside: avoid;
+  }
+}

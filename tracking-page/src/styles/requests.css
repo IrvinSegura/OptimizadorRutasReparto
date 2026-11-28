@@ -1,0 +1,136 @@
+/* ==========================================================================
+   Contact and what the customer tells the office
+   ========================================================================== */
+
+.contact,
+.requests,
+.visits {
+  display: grid;
+  gap: 12px;
+}
+
+/* What the customer tells the office */
+
+.options {
+  display: grid;
+  gap: 8px;
+}
+
+button.option {
+  justify-content: flex-start;
+  text-align: left;
+  gap: 12px;
+  padding: 10px 12px;
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border-strong);
+  font-weight: 400;
+}
+
+button.option:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+button.option.selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+button.option strong {
+  display: block;
+  font-weight: 600;
+}
+
+button.option small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.867rem;
+}
+
+.option-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--neutral-soft);
+  color: var(--text-2);
+  flex-shrink: 0;
+}
+
+button.option.selected .option-icon {
+  background: var(--surface);
+  color: var(--accent-ink);
+}
+
+.request-form {
+  display: grid;
+  gap: 12px;
+  padding-top: 4px;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+button.choice {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.867rem;
+  font-weight: 500;
+  background: var(--surface);
+  color: var(--text-2);
+  border-color: var(--border-strong);
+}
+
+button.choice:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+button.choice.on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+input[type='date'] {
+  font: inherit;
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  padding: 8px 12px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.sent {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--success-ink);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.request-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.request-list li {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}

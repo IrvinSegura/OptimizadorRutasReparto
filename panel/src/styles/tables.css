@@ -1,0 +1,250 @@
+/* ==========================================================================
+   Tables
+   ========================================================================== */
+
+.table-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.table-card > .table-wrap {
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  scrollbar-width: thin;
+}
+
+.table-wrap.compact {
+  max-height: 260px;
+  overflow-y: auto;
+  border-radius: var(--radius);
+  box-shadow: none;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+/* Every table of the panel: a quiet header, roomy rows, a faint stripe and a clear hover */
+.data-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.86rem;
+}
+
+.data-table th,
+.data-table td {
+  text-align: left;
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.data-table th:first-child,
+.data-table td:first-child {
+  padding-left: 1.25rem;
+}
+
+.data-table th:last-child,
+.data-table td:last-child {
+  padding-right: 1.25rem;
+}
+
+.data-table thead th {
+  font-size: 0.786rem;
+  font-weight: 650;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border-strong);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  white-space: nowrap;
+  padding-top: 0.7rem;
+  padding-bottom: 0.7rem;
+}
+
+.data-table td {
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition: background-color 120ms var(--ease);
+}
+
+/* The first column names the row: it reads first */
+.data-table tbody td:first-child {
+  color: var(--text);
+  font-weight: 560;
+}
+
+.data-table td.wrap,
+.data-table td .wrap {
+  white-space: normal;
+}
+
+.data-table td strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.data-table .num,
+.data-table th.num {
+  text-align: right;
+}
+
+.data-table code,
+.data-table .mono {
+  display: inline-block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.857rem;
+  font-weight: 500;
+  color: var(--text-2);
+  padding: 0.1rem 0.45rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+}
+
+.data-table tbody tr:nth-child(even) td {
+  background: color-mix(in srgb, var(--surface-2) 55%, transparent);
+}
+
+.data-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.data-table tbody tr:hover td {
+  background: var(--surface-hover);
+}
+
+.data-table tr.clickable {
+  cursor: pointer;
+}
+
+.data-table tr.clickable:hover td {
+  background: color-mix(in srgb, var(--accent-soft) 70%, var(--surface));
+}
+
+/* A bar on the left marks the row about to open, by mouse or keyboard */
+.data-table tr.clickable:hover td:first-child,
+.data-table tr.clickable:focus-visible td:first-child {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.data-table tr.clickable:focus-visible {
+  outline: none;
+}
+
+.data-table tr.clickable:focus-visible td {
+  background: var(--accent-soft);
+}
+
+.data-table tr.clickable td:last-child {
+  position: relative;
+}
+
+.data-table tr.dimmed td {
+  opacity: 0.5;
+}
+
+.data-table tr.muted td {
+  color: var(--muted);
+  opacity: 0.7;
+}
+
+.data-table .cell-sub {
+  display: block;
+  font-size: 0.857rem;
+  font-weight: 400;
+  color: var(--muted);
+  margin-top: 0.15rem;
+}
+
+.empty-cell {
+  text-align: center !important;
+  color: var(--muted);
+  padding: 0 !important;
+}
+
+.empty-cell:hover {
+  background: none !important;
+}
+
+.row-actions {
+  display: inline-flex;
+  gap: 0.4rem;
+  white-space: nowrap;
+  align-items: center;
+}
+
+td.row-actions {
+  display: table-cell;
+}
+
+td.row-actions button + button {
+  margin-left: 0.4rem;
+}
+
+.table-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.65rem 1.15rem;
+  border-top: 1px solid var(--border);
+  background: var(--surface-2);
+  font-size: 0.857rem;
+  color: var(--muted);
+}
+
+.pager {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  color: var(--muted);
+  font-size: 0.857rem;
+  flex-wrap: wrap;
+}
+
+.pager-pages {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.pager-pages button {
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.pager-pages button[aria-current='page'] {
+  background: var(--accent-soft);
+  color: var(--accent-soft-text);
+  border-color: transparent;
+}
+
+.table-footer .pager {
+  flex: 1;
+}
+
+.pager strong {
+  color: var(--text);
+  font-weight: 600;
+}

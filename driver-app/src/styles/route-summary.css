@@ -1,0 +1,56 @@
+/* ==========================================================================
+   Route summary
+   ========================================================================== */
+
+.meter {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+
+.meter > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 300ms var(--ease);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.fact {
+  padding: 10px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  min-width: 0;
+}
+
+.fact small {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.824rem;
+  color: var(--muted);
+  font-weight: 560;
+}
+
+.fact small svg.lucide {
+  width: 14px;
+  height: 14px;
+}
+
+.fact strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -1,0 +1,115 @@
+/* Map of the whole route */
+
+.route-map-wrap {
+  position: relative;
+}
+
+.route-map {
+  height: min(62vh, 560px);
+  min-height: 320px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  background: var(--surface-3);
+}
+
+.map-locate {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.map-offline {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-size: 0.9rem;
+}
+
+.map-pin {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  min-height: 0;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  background: var(--accent);
+  color: #fff;
+  font: 700 0.8rem/1 inherit;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 35%);
+  cursor: pointer;
+}
+
+.map-pin.depot {
+  border-radius: 6px;
+  background: var(--bar-bg);
+}
+
+.map-pin.status-delivered,
+.map-pin.status-partially_delivered {
+  background: var(--success-solid);
+}
+
+.map-pin.status-failed {
+  background: var(--danger-solid);
+}
+
+.map-pin.status-skipped {
+  background: var(--warning-solid);
+}
+
+.map-pin.next {
+  outline: 3px solid var(--ring);
+}
+
+.map-pin.selected {
+  width: 36px;
+  height: 36px;
+  font-size: 0.95rem;
+  z-index: 2;
+}
+
+.map-me {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #1570ef;
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 6px rgb(21 112 239 / 25%);
+}
+
+.map-stop {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.map-stop-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.map-stop-head small {
+  display: block;
+}
+
+.map-stop-time {
+  margin: 0;
+  font-size: 0.9rem;
+}

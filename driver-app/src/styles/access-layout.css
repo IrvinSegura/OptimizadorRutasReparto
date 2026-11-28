@@ -1,0 +1,11 @@
+/* ==========================================================================
+   Access: on a wide screen the brand on the left and the form on the right
+   ========================================================================== */
+
+.access-points {
+  display: none;
+}
+
+.access-panel {
+  width: 100%;
+}

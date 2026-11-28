@@ -1,0 +1,347 @@
+/* ==========================================================================
+   Cards, sections, stat tiles
+   ========================================================================== */
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+  box-shadow: var(--shadow-xs);
+}
+
+.card.compact {
+  padding: 0.7rem 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  border-radius: var(--radius);
+}
+
+.card.compact p {
+  margin: 0;
+}
+
+.card.flush {
+  padding: 0;
+  overflow: hidden;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.card-header h2,
+.card-header h3 {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.card-header h2 svg.lucide,
+.card-header h3 svg.lucide {
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+}
+
+.card-header p {
+  font-size: 0.857rem;
+  color: var(--muted);
+  margin-top: 0.15rem;
+}
+
+.card-body {
+  padding: 1.1rem 1.25rem;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.section-title h2 {
+  margin: 0;
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.kpi {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.8rem 0.95rem;
+  box-shadow: var(--shadow-xs);
+  min-width: 0;
+}
+
+.kpi dt {
+  font-size: 0.857rem;
+  font-weight: 540;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kpi dt svg.lucide {
+  width: 14px;
+  height: 14px;
+}
+
+.kpi dd {
+  margin: 0.2rem 0 0;
+  font-size: 1.3rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* A tile that leads to what its number is about: an invisible button covers it */
+.kpi.clickable {
+  transition:
+    border-color 120ms var(--ease),
+    box-shadow 120ms var(--ease),
+    transform 120ms var(--ease);
+}
+
+.kpi.clickable:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
+}
+
+.kpi.bad.clickable:hover {
+  border-color: var(--danger);
+}
+
+.kpi .kpi-go {
+  margin-left: auto;
+  flex: none;
+  opacity: 0.55;
+  transition: opacity 120ms var(--ease), transform 120ms var(--ease);
+}
+
+.kpi.clickable:hover .kpi-go {
+  opacity: 1;
+  transform: translateX(2px);
+}
+
+button.kpi-hit,
+button.kpi-hit:hover:not(:disabled),
+button.kpi-hit:active:not(:disabled) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  border-radius: inherit;
+  cursor: pointer;
+}
+
+button.kpi-hit:focus-visible {
+  box-shadow: 0 0 0 3px var(--ring);
+}
+
+.kpi.ok {
+  border-color: var(--success-line);
+  background: linear-gradient(180deg, var(--success-soft), var(--surface) 70%);
+}
+
+.kpi.ok dd,
+.kpi.ok dt svg.lucide {
+  color: var(--success);
+}
+
+.kpi.bad {
+  border-color: var(--danger-line);
+  background: linear-gradient(180deg, var(--danger-soft), var(--surface) 70%);
+}
+
+.kpi.bad dd,
+.kpi.bad dt svg.lucide {
+  color: var(--danger);
+}
+
+/* Large stat tile (dashboard) */
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+.stat {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.1rem 1.2rem;
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+  animation: rise-in 260ms var(--ease) both;
+}
+
+.stat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.stat-label {
+  font-size: 0.786rem;
+  font-weight: 620;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.stat-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  display: grid;
+  place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent-soft-text);
+  flex: none;
+}
+
+.stat-icon svg.lucide {
+  width: 18px;
+  height: 18px;
+}
+
+.stat-icon.success {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.stat-icon.warning {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.stat-icon.danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.stat-icon.info {
+  background: var(--info-soft);
+  color: var(--info);
+}
+
+.stat-value {
+  font-size: 1.75rem;
+  font-weight: 640;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-value small {
+  font-size: 0.95rem;
+  font-weight: 520;
+  color: var(--muted);
+  letter-spacing: 0;
+  margin-left: 0.25rem;
+}
+
+.stat-foot {
+  font-size: 0.857rem;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+/* A card that leads somewhere: the whole card is the link */
+a.stat-link {
+  color: inherit;
+  text-decoration: none;
+  transition:
+    border-color 120ms var(--ease),
+    box-shadow 120ms var(--ease);
+}
+
+a.stat-link:hover {
+  text-decoration: none;
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+a.stat-link:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--ring);
+}
+
+.stat-foot .stat-go {
+  width: 15px;
+  height: 15px;
+  margin-left: auto;
+  flex: none;
+  opacity: 0.55;
+  transition: opacity 120ms var(--ease), transform 120ms var(--ease);
+}
+
+a.stat-link:hover .stat-go {
+  opacity: 1;
+  transform: translateX(2px);
+}
+
+.meter {
+  height: 6px;
+  background: var(--surface-3);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.meter > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 400ms var(--ease);
+}
+
+.meter.success > span {
+  background: var(--success);
+}
+
+.meter.warning > span {
+  background: var(--warning);
+}
+
+.meter.danger > span {
+  background: var(--danger);
+}
