@@ -1,0 +1,442 @@
+/* ==========================================================================
+   Customer notices and dispatcher alerts
+   ========================================================================== */
+
+.grid-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (max-width: 1100px) {
+  .grid-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.form-wide {
+  grid-column: 1 / -1;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-size: 0.857rem;
+  color: var(--text-2);
+}
+
+.input-group {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.input-group > input {
+  flex: 1;
+  min-width: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.857rem;
+}
+
+.steps {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.4rem;
+  color: var(--text-2);
+  font-size: 0.86rem;
+}
+
+.sticky-actions {
+  position: sticky;
+  bottom: 0;
+  justify-content: flex-end;
+  padding: 0.75rem 0;
+  background: linear-gradient(to top, var(--bg) 70%, transparent);
+}
+
+.stars {
+  display: inline-flex;
+  gap: 1px;
+}
+
+.stars svg.lucide {
+  width: 15px;
+  height: 15px;
+  color: var(--border-strong);
+}
+
+.stars svg.lucide.on {
+  color: #f5a524;
+  fill: #f5a524;
+}
+
+.rating-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.rating-list li {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.rating-list li:first-child {
+  border-top: none;
+}
+
+.rating-list p {
+  margin: 0;
+  color: var(--text-2);
+}
+
+.alert-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.alert-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.6rem;
+  align-items: start;
+}
+
+.alert-item .alert-mark {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--warning-line);
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.alert-item .alert-mark.danger {
+  border-color: var(--danger-line);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.alert-item .alert-mark svg.lucide {
+  width: 15px;
+  height: 15px;
+}
+
+.alert-item.seen {
+  opacity: 0.6;
+}
+
+/* Home: four figures in one row on wide screens, two by two otherwise (never three and one) */
+.stats.four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 1240px) {
+  .quick-actions,
+  .stats.four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.service-figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.service-figures > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.9rem 1.1rem;
+  background: var(--surface);
+}
+
+.service-figures small {
+  color: var(--muted);
+  font-size: 0.786rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.service-figures strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 1.35rem;
+}
+
+.service-figures span {
+  font-size: 0.857rem;
+}
+
+.star-inline {
+  width: 18px;
+  height: 18px;
+  color: #f5b301;
+  fill: #f5b301;
+}
+
+@media (max-width: 560px) {
+  .quick-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* A card list that keeps its height and scrolls: about five rows, then slide for the rest */
+.scroll-list {
+  max-height: 22.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+/* Arrow-key hints mean nothing on a phone */
+@media (max-width: 860px) {
+  .search.open .palette-foot {
+    display: none;
+  }
+}
+
+/* A cell with a main line and a quieter one under it, both clipped to the column */
+.cell-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.data-table .cell-stack .clip {
+  max-width: 34ch;
+}
+
+/* On a 1024 px screen the sidebar leaves about 700 px: tighter cells keep the tables from sliding sideways */
+@media (max-width: 1280px) {
+  .data-table th,
+  .data-table td {
+    padding-left: 0.55rem;
+    padding-right: 0.55rem;
+  }
+
+  .data-table th:first-child,
+  .data-table td:first-child {
+    padding-left: 0.9rem;
+  }
+
+  .data-table th:last-child,
+  .data-table td:last-child {
+    padding-right: 0.9rem;
+  }
+
+  .data-table .cell-stack .clip {
+    max-width: 24ch;
+  }
+}
+
+.orders-search .input-icon {
+  min-width: 200px;
+}
+
+.orders-search .check {
+  margin-top: 0.35rem;
+  font-size: 0.857rem;
+}
+
+/* A place picked or shown on a map */
+
+.location-picker {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.location-picker-bar,
+.location-picker-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.857rem;
+}
+
+.location-picker-bar p {
+  margin: 0;
+  gap: 0.35rem;
+}
+
+.location-picker-map {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+/* Text that opens something, e.g. a stop's name in a table whose row opens it */
+
+button.link-plain {
+  background: none;
+  border: none;
+  box-shadow: none;
+  color: inherit;
+  padding: 0;
+  min-height: 0;
+  font-weight: 650;
+  text-align: left;
+  justify-content: flex-start;
+}
+
+button.link-plain:hover:not(:disabled) {
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* The day's orders moved since the scenario's snapshot */
+.alert.changes-banner {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.alert.changes-banner > span {
+  flex: 1 1 22rem;
+}
+
+/* A stop of a draft with its by-hand actions: fix it to the vehicle, move it */
+.stop-list li.stop-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+}
+
+.stop-row .stop-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.stop-pin {
+  color: var(--accent);
+  vertical-align: -1px;
+}
+
+.stop-actions {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  margin-top: -3px;
+}
+
+.stop-actions .icon-button {
+  min-height: 28px;
+  width: 28px;
+  color: var(--faint);
+}
+
+.stop-actions .icon-button svg.lucide {
+  width: 15px;
+  height: 15px;
+}
+
+.stop-actions .icon-button[aria-pressed='true'] {
+  color: var(--accent);
+}
+
+.route-head .badge svg.lucide,
+.issue-list button.link svg.lucide {
+  vertical-align: -2px;
+}
+
+/* Conversation about an incident */
+
+.thread {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  border-top: 1px solid var(--border);
+  padding-top: 0.5rem;
+}
+
+.customer-reply {
+  display: flex;
+  gap: 0.4rem;
+  margin: 0;
+  font-size: 0.857rem;
+  color: var(--text-2);
+}
+
+.customer-reply svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin-top: 0.1rem;
+}
+
+/* Routes of earlier days still open, above Monitoring */
+
+.unfinished-routes ul {
+  list-style: none;
+  margin: 0.3rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.unfinished-routes li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.gantt-body {
+  position: relative;
+}
+
+/* A section a card just pointed to: a short highlight so the eye finds it */
+.flash {
+  animation: flash-in 1.4s var(--ease);
+  border-radius: var(--radius);
+}
+
+@keyframes flash-in {
+  0%,
+  35% {
+    background: var(--accent-soft);
+    box-shadow: 0 0 0 6px var(--accent-soft);
+  }
+  100% {
+    background: transparent;
+    box-shadow: 0 0 0 6px transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flash {
+    animation: none;
+  }
+}

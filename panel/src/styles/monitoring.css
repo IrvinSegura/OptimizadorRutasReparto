@@ -1,0 +1,40 @@
+/* ==========================================================================
+   Monitoring
+   ========================================================================== */
+
+.monitor-body {
+  display: grid;
+  grid-template-columns: 390px minmax(0, 1fr);
+  gap: 1rem;
+  height: max(540px, calc(100vh - 330px));
+}
+
+.progress {
+  width: 100%;
+  height: 6px;
+  accent-color: var(--success);
+}
+
+.incidents {
+  margin-top: 1.1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.incidents h3 {
+  margin: 0 0 0.6rem;
+  font-size: 0.857rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.incidents h3 svg.lucide {
+  width: 16px;
+  height: 16px;
+  color: var(--danger);
+}
+
+.incidents .issue-list li {
+  border-left-color: var(--danger);
+}

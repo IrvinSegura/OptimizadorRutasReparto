@@ -1,0 +1,95 @@
+/* ==========================================================================
+   Fields
+   ========================================================================== */
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 1rem 1rem;
+}
+
+.form-section {
+  grid-column: 1 / -1;
+  font-size: 0.786rem;
+  font-weight: 650;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding-top: 0.4rem;
+  border-top: 1px solid var(--border);
+  margin-top: 0.25rem;
+}
+
+.form-section:first-child {
+  border-top: none;
+  padding-top: 0;
+  margin-top: 0;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.field > input,
+.field > select,
+.field > textarea {
+  width: 100%;
+}
+
+.field-label {
+  font-size: 0.857rem;
+  font-weight: 560;
+  color: var(--text-2);
+}
+
+.field-hint {
+  font-size: 0.857rem;
+  color: var(--muted);
+}
+
+.field-error {
+  font-size: 0.857rem;
+  color: var(--danger);
+  font-weight: 500;
+}
+
+.field-invalid input,
+.field-invalid select,
+.field-invalid textarea {
+  border-color: var(--danger);
+}
+
+.field-invalid input:focus,
+.field-invalid select:focus,
+.field-invalid textarea:focus {
+  box-shadow: 0 0 0 3px var(--danger-soft);
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  font-size: 0.875rem;
+}
+
+.checks {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.25rem;
+  padding: 0.75rem 1rem 0.85rem;
+  margin: 0;
+  background: var(--surface-2);
+}
+
+.checks legend {
+  font-size: 0.857rem;
+  font-weight: 560;
+  color: var(--text-2);
+  padding: 0 0.35rem;
+}
