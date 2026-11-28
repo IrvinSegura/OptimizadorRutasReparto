@@ -1,0 +1,90 @@
+/* Conversation with the office about an incident */
+
+.incident-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.incident-row {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.incident-row > svg {
+  flex: none;
+  color: var(--warning);
+  margin-top: 0.15rem;
+}
+
+.incident-row .grow {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.incident-last {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+ol.thread {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+ol.thread li {
+  max-width: 85%;
+  padding: 0.55rem 0.75rem;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+ol.thread li small {
+  opacity: 0.75;
+}
+
+ol.thread .theirs {
+  align-self: flex-start;
+  background: var(--surface-2, var(--surface));
+  border: 1px solid var(--border);
+}
+
+ol.thread .mine {
+  align-self: flex-end;
+  background: var(--accent-soft, var(--surface-2));
+}
+
+.thread-text {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.thread-form {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem;
+  align-items: end;
+}
+
+.thread-form textarea {
+  resize: vertical;
+}

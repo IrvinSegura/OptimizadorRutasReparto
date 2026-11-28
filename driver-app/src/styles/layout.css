@@ -1,0 +1,101 @@
+/* ==========================================================================
+   Layout
+   ========================================================================== */
+
+main,
+.screen {
+  padding: 16px 16px calc(28px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+main > .screen {
+  padding: 0;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.container {
+  width: 100%;
+  max-width: 1180px;
+  margin-inline: auto;
+}
+
+.desktop-only {
+  display: none;
+}
+
+/* Screens below the route: back, title and what it is about */
+.screen-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 44px;
+}
+
+.screen-title h1 {
+  font-size: 1.35rem;
+  overflow-wrap: anywhere;
+}
+
+.screen-subtitle {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.back-button {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  min-height: 48px;
+  padding: 0;
+  gap: 4px;
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text-2);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-xs);
+  font-size: 0.9rem;
+}
+
+.back-button svg.lucide {
+  width: 20px;
+  height: 20px;
+}
+
+.back-button:active:not(:disabled) {
+  background: var(--surface-3);
+}
+
+.back-label {
+  display: none;
+}
+
+.screen-narrow {
+  width: 100%;
+  max-width: 680px;
+  margin-inline: auto;
+}
+
+.screen-wide {
+  width: 100%;
+}

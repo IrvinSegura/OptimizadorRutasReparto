@@ -1,0 +1,73 @@
+/* ==========================================================================
+   Forms: numbered sections, the main button always in reach
+   ========================================================================== */
+
+.form-layout,
+.form-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* On a phone the two columns are one: the bar sticks to the whole form */
+@media (max-width: 899px) {
+  .form-col {
+    display: contents;
+  }
+}
+
+.step-title {
+  gap: 10px;
+}
+
+.step {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 0.824rem;
+  font-weight: 750;
+  letter-spacing: 0;
+}
+
+.submit-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 -16px calc(-28px - env(safe-area-inset-bottom));
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid var(--border);
+}
+
+.submit-summary {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.submit-summary small {
+  color: var(--muted);
+  font-size: 0.824rem;
+  font-weight: 600;
+}
+
+.submit-summary strong {
+  font-size: 1.1rem;
+}
+
+@media (max-width: 360px) {
+  .submit-bar {
+    margin-inline: -12px;
+    padding-inline: 12px;
+  }
+}

@@ -1,0 +1,200 @@
+/* ==========================================================================
+   Load manifest: what goes on the vehicle, last stop first
+   ========================================================================== */
+
+.load-entry {
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.load-entry-count {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  color: var(--text-2);
+  font-size: 0.9rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.load-entry-count.complete {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.load-summary {
+  display: grid;
+  gap: 12px;
+}
+
+.load-summary .route-progress-text {
+  margin-bottom: 0;
+  color: var(--muted);
+}
+
+.load-summary .route-progress-text strong {
+  color: var(--text);
+}
+
+.load-summary .route-progress-text .num {
+  color: var(--text-2);
+}
+
+.load-totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.load-totals dt {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.load-totals dd {
+  margin: 2px 0 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.load-hint {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--info-soft);
+  color: var(--text-2);
+  font-size: 0.92rem;
+}
+
+.load-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+button.load-row {
+  width: 100%;
+  min-height: 72px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  font-weight: 400;
+  box-shadow: var(--shadow-xs);
+}
+
+button.load-row:active:not(:disabled) {
+  background: var(--surface-hover);
+  transform: none;
+}
+
+button.load-row.loaded {
+  border-color: var(--success-line);
+  background: var(--success-soft);
+}
+
+.load-check {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid var(--border-strong);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: 1.1rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.loaded .load-check {
+  border-color: var(--success-solid);
+  background: var(--success-solid);
+  color: #fff;
+}
+
+.load-check svg.lucide {
+  width: 24px;
+  height: 24px;
+}
+
+.load-text {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.load-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+
+.load-title strong {
+  font-size: 1.05rem;
+}
+
+.load-stop,
+.load-refs {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.load-goods {
+  font-weight: 650;
+}
+
+.load-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--warning);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.load-back svg.lucide {
+  width: 18px;
+  height: 18px;
+}
+
+.loaded .load-title strong,
+.loaded .load-goods {
+  text-decoration: line-through;
+  text-decoration-color: var(--success-solid);
+}
+
+/* Whether the route's map is saved for use without signal */
+.map-saved {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--surface-3);
+  color: var(--text-2);
+  font-size: 0.9rem;
+}
+
+.map-saved.ready {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.map-saved svg.lucide {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
