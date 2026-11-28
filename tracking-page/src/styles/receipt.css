@@ -1,0 +1,212 @@
+/* ==========================================================================
+   Receipt: orders, facts, photos and signature
+   ========================================================================== */
+
+.receipt {
+  display: grid;
+  gap: 14px;
+}
+
+.receipt-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* On a phone the button keeps only its printer icon, so "Comprobante de entrega" fits on one line */
+@media (max-width: 480px) {
+  .receipt-save-label {
+    display: none;
+  }
+}
+
+.receipt-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--success-soft);
+  color: var(--success);
+  flex-shrink: 0;
+}
+
+button.small {
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 0.867rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+button.small svg.lucide {
+  width: 16px;
+  height: 16px;
+}
+
+.chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chips li {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-size: 0.867rem;
+  font-weight: 600;
+}
+
+.receipt-orders {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.receipt-orders li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+}
+
+.receipt-orders li + li {
+  border-top: 1px solid var(--border);
+}
+
+.receipt-orders small {
+  display: block;
+}
+
+.pill {
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.867rem;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--neutral-soft);
+  color: var(--text-2);
+}
+
+.pill.delivered {
+  background: var(--success-soft);
+  color: var(--success-ink);
+}
+
+.pill.partially_delivered {
+  background: rgb(245 165 36 / 14%);
+  color: #b54708;
+}
+
+.pill.failed,
+.pill.rejected {
+  background: var(--danger-soft);
+  color: var(--danger-ink);
+}
+
+.receipt-facts {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+}
+
+.receipt-facts dt {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.receipt-facts dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.receipt-facts .due dd {
+  color: var(--danger-ink);
+}
+
+.evidence {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.thumb {
+  padding: 0;
+  min-height: 0;
+  width: 84px;
+  height: 84px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.thumb:hover:not(:disabled) {
+  background: var(--surface-2);
+  border-color: var(--accent);
+}
+
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.signature {
+  margin: 0;
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+}
+
+.signature img {
+  height: 84px;
+  max-width: 160px;
+  object-fit: contain;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: #fff;
+}
+
+.signature figcaption {
+  font-size: 0.867rem;
+  color: var(--muted);
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  border: none;
+  border-radius: 0;
+  background: rgb(2 6 23 / 85%);
+}
+
+.lightbox:hover:not(:disabled) {
+  background: rgb(2 6 23 / 85%);
+}
+
+.lightbox img {
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: var(--radius);
+}

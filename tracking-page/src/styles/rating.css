@@ -1,0 +1,78 @@
+/* ==========================================================================
+   Rating, plus the form field, textarea and error text the later sections reuse
+   ========================================================================== */
+
+.rating {
+  display: grid;
+  gap: 12px;
+}
+
+.rating.done {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.rating.done .hero-icon {
+  background: rgb(245 165 36 / 14%);
+  color: var(--star);
+}
+
+.star-picker {
+  display: flex;
+  gap: 6px;
+}
+
+.star-picker button {
+  min-height: 0;
+  padding: 6px;
+  border: none;
+  background: transparent;
+  color: var(--border-strong);
+}
+
+.star-picker button:hover:not(:disabled) {
+  background: transparent;
+  color: var(--star);
+}
+
+.star-picker svg.lucide {
+  width: 34px;
+  height: 34px;
+}
+
+.star-picker button.on,
+.stars svg.on {
+  color: var(--star);
+  fill: var(--star);
+}
+
+.stars {
+  display: inline-flex;
+  gap: 2px;
+  margin: 4px 0;
+  color: var(--border-strong);
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  font-size: 0.867rem;
+  color: var(--text-2);
+}
+
+textarea {
+  font: inherit;
+  width: 100%;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: var(--surface);
+  color: var(--text);
+  resize: vertical;
+}
+
+.error {
+  color: var(--danger-ink);
+  font-size: 0.867rem;
+}
