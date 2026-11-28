@@ -1,0 +1,88 @@
+/* ==========================================================================
+   Dashboard
+   ========================================================================== */
+
+.hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.hero h1 {
+  font-size: 1.75rem;
+}
+
+.dash-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.quick-actions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.list > li {
+  border-bottom: 1px solid var(--border);
+}
+
+.list > li:last-child {
+  border-bottom: none;
+}
+
+.list-row {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.8rem 1.25rem;
+  color: var(--text);
+  text-decoration: none;
+  transition: background-color 100ms var(--ease);
+}
+
+a.list-row:hover {
+  background: var(--surface-hover);
+  text-decoration: none;
+}
+
+.list-row .meter {
+  width: 120px;
+  flex: none;
+}
+
+.list-row small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.857rem;
+}
+
+.list-row strong {
+  font-weight: 580;
+}
+
+.list-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  background: var(--surface-3);
+  color: var(--text-2);
+  flex: none;
+}
+
+.list-icon svg.lucide {
+  width: 17px;
+  height: 17px;
+}
