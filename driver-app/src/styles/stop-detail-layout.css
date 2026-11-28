@@ -1,0 +1,154 @@
+/* ==========================================================================
+   Stop detail
+   ========================================================================== */
+
+/* On a phone: where, then what to do, then the details */
+.detail-layout {
+  display: grid;
+  gap: 14px;
+  grid-template-areas: 'hero' 'side' 'main';
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.stop-hero {
+  grid-area: hero;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.detail-side {
+  grid-area: side;
+}
+
+.detail-main {
+  grid-area: main;
+}
+
+.detail-side,
+.detail-main {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.stop-hero-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.stop-hero .sequence {
+  width: 34px;
+  height: 34px;
+}
+
+.stop-hero-eta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-2);
+  font-weight: 650;
+}
+
+.stop-hero-eta svg.lucide {
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+}
+
+.stop-hero-address {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 1.05rem;
+  font-weight: 560;
+}
+
+.stop-hero-address svg.lucide {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  color: var(--accent);
+}
+
+.amount-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  color: #a9b8cf;
+  font-weight: 600;
+}
+
+.amount-card strong {
+  color: #fff;
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.card.actions {
+  gap: 10px;
+}
+
+/* Label on the left, value on the right, one per line */
+.details {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.details > div {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.details > div:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.details dt {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.details dt svg.lucide {
+  width: 16px;
+  height: 16px;
+}
+
+.details dd {
+  min-width: 0;
+  margin: 0;
+  text-align: right;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.details .order-chips {
+  justify-content: flex-end;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  font-family: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, monospace;
+  font-size: 0.824rem;
+  font-weight: 600;
+}

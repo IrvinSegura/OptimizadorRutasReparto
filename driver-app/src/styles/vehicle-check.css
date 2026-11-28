@@ -1,0 +1,29 @@
+/* ==========================================================================
+   Vehicle check before leaving: the items marked wrong stand out in red
+   ========================================================================== */
+
+.vehicle-check h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 1rem;
+}
+
+.vehicle-check h3 svg {
+  width: 20px;
+  height: 20px;
+  color: var(--text-2);
+}
+
+.vehicle-check p {
+  margin: 0;
+}
+
+.choices button.check-failed,
+.choices button.check-failed:active:not(:disabled) {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-color: var(--danger);
+  box-shadow: 0 0 0 1px var(--danger);
+}

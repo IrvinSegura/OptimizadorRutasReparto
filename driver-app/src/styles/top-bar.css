@@ -1,0 +1,151 @@
+/* ==========================================================================
+   Top bar
+   ========================================================================== */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  padding-top: env(safe-area-inset-top);
+  background: var(--bar-bg);
+  color: var(--bar-text);
+  border-bottom: 1px solid var(--bar-border);
+  box-shadow: 0 1px 0 rgb(0 0 0 / 4%), 0 4px 16px -8px rgb(11 29 58 / 40%);
+}
+
+.topbar-inner {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 60px;
+  padding: 0 8px 0 14px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  font-weight: 650;
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+}
+
+.brand img {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.15;
+}
+
+.brand-text strong {
+  font-size: 0.98rem;
+  font-weight: 680;
+  /* The title stays on one line when the sync pill grows ("Sin señal 1") */
+  white-space: nowrap;
+}
+
+.brand-text small {
+  max-width: 22ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--bar-muted);
+  font-size: 0.824rem;
+  font-weight: 500;
+}
+
+.sync-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 0.824rem;
+  font-weight: 620;
+  background: rgb(255 255 255 / 7%);
+  border: 1px solid rgb(255 255 255 / 10%);
+  color: var(--bar-text);
+  white-space: nowrap;
+}
+
+.sync-pill svg.lucide {
+  width: 14px;
+  height: 14px;
+}
+
+.sync-pill.online svg.lucide {
+  color: #34d399;
+}
+
+.sync-pill.offline {
+  background: rgb(255 107 95 / 16%);
+  border-color: rgb(255 107 95 / 32%);
+  color: #ffb4ad;
+}
+
+.sync-pill.syncing svg.lucide {
+  color: #93bbff;
+  animation: spin 1s linear infinite;
+}
+
+.sync-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #f5b546;
+  color: #3b2300;
+  font-size: 0.706rem;
+  font-weight: 750;
+}
+
+.topbar-divider {
+  width: 1px;
+  height: 24px;
+  margin: 0 6px;
+  background: var(--bar-border);
+}
+
+.topbar .icon-button {
+  width: 48px;
+  min-height: 48px;
+  border-radius: 10px;
+  color: var(--bar-muted);
+}
+
+.topbar .icon-button svg.lucide {
+  width: 20px;
+  height: 20px;
+}
+
+.topbar .icon-button:active:not(:disabled) {
+  background: var(--bar-hover);
+  color: var(--bar-text);
+}
+
+/* A small phone keeps the essentials: the green wifi says "online" without words */
+@media (max-width: 400px) {
+  .sync-pill.online .sync-label,
+  .topbar-divider {
+    display: none;
+  }
+
+  .topbar .icon-button {
+    width: 44px;
+  }
+
+  .brand-text small {
+    max-width: 13ch;
+  }
+}

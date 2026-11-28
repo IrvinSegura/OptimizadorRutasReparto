@@ -1,0 +1,15 @@
+/* ==========================================================================
+   Stop detail
+   ========================================================================== */
+
+.order-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.proof {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
