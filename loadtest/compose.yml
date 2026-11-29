@@ -1,0 +1,38 @@
+# Load-test stack: the development compose file plus this override, under its own project name, so it gets its own
+# database and storage and never touches the development data. See loadtest/README.md; loadtest/run.sh drives it.
+#   docker compose -p route-planner-loadtest -f docker-compose.yml -f loadtest/compose.yml --profile app up -d --build
+services:
+  db:
+    ports: !override
+      - "127.0.0.1:5470:5432"
+
+  storage:
+    ports: !override
+      - "127.0.0.1:3910:3900"
+
+  backend:
+    # The size of the production VM (Oracle Ampere A1: 4 OCPU); the database runs beside it without a limit
+    cpus: 4
+    mem_limit: 6g
+    environment:
+      # Every request comes from k6's single address: the per-IP limits on sign-in would throttle the setup, not the
+      # system under test. The per-user limits are off with them; each driver sends far fewer than 300 a minute.
+      # security/checks.mjs turns them back on (LOADTEST_RATE_LIMIT=true)
+      ROUTEPLANNER_RATELIMIT_ENABLED: ${LOADTEST_RATE_LIMIT:-false}
+      # The dev profile lets webhooks reach this machine; the security checks bar it, as production does
+      ROUTEPLANNER_INTEGRATIONS_WEBHOOKS_ALLOWPRIVATENETWORKS: ${LOADTEST_PRIVATE_WEBHOOKS:-true}
+      STORAGE_PUBLIC_ENDPOINT: http://localhost:3910
+      # Parallel optimizations; AUTO is half the cores. LOADTEST_PARALLEL_SOLVERS=4 to compare
+      ROUTEPLANNER_PLANNING_PARALLELSOLVERS: ${LOADTEST_PARALLEL_SOLVERS:-AUTO}
+    ports: !override
+      - "127.0.0.1:8090:8080"
+
+  k6:
+    profiles: [loadtest]
+    image: grafana/k6:1.3.0
+    depends_on: [backend]
+    environment:
+      API_URL: http://backend:8080
+    volumes:
+      - ./loadtest:/loadtest
+    working_dir: /loadtest
