@@ -73,7 +73,7 @@ services:
     profiles: [valhalla]
     # Pinned like every other image: the tiles in routing/valhalla/ are rebuilt when the version changes, so raise it
     # on purpose (and delete that folder if the new version refuses the old tiles)
-    image: ghcr.io/valhalla/valhalla-scripted:3.9.1
+    image: ghcr.io/valhalla/valhalla-scripted:3.9.3
     labels:
       org.springframework.boot.ignore: "true"
     environment:
