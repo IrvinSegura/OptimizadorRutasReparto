@@ -71,7 +71,7 @@ services:
 
   osrm:
     profiles: [routing]
-    image: ghcr.io/project-osrm/osrm-backend:v6.0.0
+    image: ghcr.io/project-osrm/osrm-backend:v26.4.0
     command: ["osrm-routed", "--algorithm", "mld", "--max-table-size", "10000", "/data/region.osrm"]
     volumes:
       - ../routing/data:/data:ro
