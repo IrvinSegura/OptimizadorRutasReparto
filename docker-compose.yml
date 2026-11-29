@@ -56,7 +56,7 @@ services:
     # Road distances and travel times for the optimizer and turn-by-turn geometry for the driver app. It serves the
     # files routing/prepare-region.sh leaves in routing/data/; without them it exits right away
     profiles: [routing]
-    image: ghcr.io/project-osrm/osrm-backend:v6.0.0
+    image: ghcr.io/project-osrm/osrm-backend:v26.4.0
     command: ["osrm-routed", "--algorithm", "mld", "--max-table-size", "10000", "/data/region.osrm"]
     labels:
       org.springframework.boot.ignore: "true"
