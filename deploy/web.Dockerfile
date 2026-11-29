@@ -1,6 +1,6 @@
 # The three web apps built and served by Caddy, which also terminates TLS and passes /api to the backend. Built from
 # the repository root: docker build -f deploy/web.Dockerfile --build-arg DRIVER_APP_URL=https://chofer.example.com .
-FROM --platform=$BUILDPLATFORM node:24-alpine AS build
+FROM --platform=$BUILDPLATFORM node:26-alpine AS build
 WORKDIR /workspace
 COPY shared shared
 # Dependencies first, in their own layer, so code changes don't reinstall them. One lockfile for the three apps
