@@ -99,7 +99,7 @@ services:
 
   grafana:
     profiles: [observability]
-    image: grafana/grafana:12.1.0
+    image: grafana/grafana:13.3.2
     depends_on: [prometheus, tempo]
     environment:
       GF_SECURITY_ADMIN_USER: admin
