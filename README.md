@@ -26,13 +26,20 @@ Timefold, el chofer lo ejecuta en su teléfono aunque no tenga señal y la tiend
 [Pruebas](#pruebas) ·
 [Documentación](#documentación)
 
+<br>
+
+<img src="docs/images/plan-map.png" alt="Plan del día optimizado: 80 pedidos repartidos en 5 camiones sobre el mapa de Monterrey, con distancia, costo y emisiones" width="100%">
+
+<sub>80 pedidos en 5 camiones, 0 llegadas tarde y todas las reglas cumplidas: el plan que Timefold arma para la distribuidora de demostración.</sub>
+
 </div>
 
 ---
 
 ## Tabla de contenido
 
-- [En pocas palabras](#en-pocas-palabras)
+- [Resumen](#resumen)
+- [La app en imágenes](#la-app-en-imágenes)
 - [Funcionalidades](#funcionalidades)
   - [Planeación y optimización](#planeación-y-optimización)
   - [Ajuste a mano y escenarios](#ajuste-a-mano-y-escenarios)
@@ -53,7 +60,7 @@ Timefold, el chofer lo ejecuta en su teléfono aunque no tenga señal y la tiend
 - [Estructura del repositorio](#estructura-del-repositorio)
 - [Documentación](#documentación)
 
-## En pocas palabras
+## Resumen
 
 | | |
 |---|---|
@@ -66,6 +73,52 @@ Timefold, el chofer lo ejecuta en su teléfono aunque no tenga señal y la tiend
 > Todo corre en local **sin cuentas externas**: WhatsApp y el correo escriben en el log (`WHATSAPP_MODE=log`,
 > `EMAIL_MODE=log`), Garage hace de S3 y el motor de ruteo por defecto calcula en línea recta (`ROUTING_ENGINE=haversine`). `npm run seed` llena
 > una distribuidora de demostración en Monterrey para probarlo en minutos.
+
+## La app en imágenes
+
+Un día de reparto de la distribuidora de demostración, de la oficina a la puerta de la tienda.
+
+### Panel del despachador
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/dashboard.png" alt="Inicio del panel con las rutas de hoy, paradas cerradas, plan de mañana y efectivo cobrado">
+      <p><b>Inicio.</b> La operación de hoy de un vistazo: camiones en la calle, avance de cada ruta, efectivo cobrado y el plan de mañana.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/live-monitoring.png" alt="Monitoreo en vivo con la posición de cada camión en el mapa y el avance de sus paradas">
+      <p><b>Monitoreo en vivo.</b> Dónde va cada camión, cuántas paradas lleva y cuánto ha cobrado; desde aquí se re-optimiza el resto del día.</p>
+    </td>
+  </tr>
+</table>
+
+<img src="docs/images/plan-schedule.png" alt="Gantt con el horario de cada camión: turno, esperas y servicio de cada parada">
+
+<p align="center"><sub><b>Horario de las rutas.</b> El turno de cada camión con sus paradas; se arrastra una parada a otra hora o a otro camión y el plan se recalcula al instante.</sub></p>
+
+### App del chofer y página de la tienda
+
+<table>
+  <tr>
+    <td width="25%" valign="top" align="center">
+      <img src="docs/images/driver-ready.png" alt="App del chofer antes de salir: su camión, paradas, horario, cobro y revisión del vehículo">
+      <p><sub><b>Listo para salir.</b> Su ruta, lo que va a cobrar y la revisión del camión.</sub></p>
+    </td>
+    <td width="25%" valign="top" align="center">
+      <img src="docs/images/driver-progress.png" alt="App del chofer a media jornada con la siguiente parada y el avance de la ruta">
+      <p><sub><b>En ruta.</b> La siguiente parada y el aviso al llegar, por la ubicación del teléfono.</sub></p>
+    </td>
+    <td width="25%" valign="top" align="center">
+      <img src="docs/images/driver-map.png" alt="Mapa de la ruta en la app del chofer, guardado para verse sin señal">
+      <p><sub><b>Mapa sin señal.</b> Se guarda en el teléfono y se ve aunque no haya cobertura.</sub></p>
+    </td>
+    <td width="25%" valign="top" align="center">
+      <img src="docs/images/store-tracking.png" alt="Página de seguimiento de la tienda con la hora estimada y el camión en el mapa">
+      <p><sub><b>La tienda.</b> Ve la hora estimada y el camión en el mapa cuando es la siguiente entrega.</sub></p>
+    </td>
+  </tr>
+</table>
 
 ## Funcionalidades
 
@@ -465,7 +518,7 @@ shared/         código compartido por las tres apps web (tipos de la API, color
 routing/        scripts para descargar, recortar y procesar el mapa de la región
 docker/         configuración de los servicios locales (PostgreSQL, Garage, observabilidad)
 deploy/         producción en la VM: Compose, Caddy, despliegue con vuelta atrás y respaldos cifrados
-docs/           mapa de la API
+docs/           mapa de la API y capturas de la app
 tools/seed/     datos de demostración para el entorno local (npm run seed)
 loadtest/       pruebas de carga con k6 contra un stack aislado
 e2e/            pruebas de punta a punta con Playwright de las tres apps juntas
