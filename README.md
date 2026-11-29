@@ -1,289 +1,144 @@
+<div align="center">
+
 # Optimizador de Rutas de Reparto
 
-Plataforma SaaS para distribuidoras que surten a tienditas, abarrotes y comercios (refrescos, pan, botanas, agua,
-lácteos). El despachador carga los pedidos del día y la plataforma arma **las mejores rutas por camión**: respeta la
-capacidad, los horarios de cada tienda y la jornada de cada chofer, y gasta lo menos posible en kilómetros y horas.
-El chofer sigue su ruta en el teléfono, registra cada entrega con foto, firma y cobro aunque no tenga señal, y la
-tienda ve en un enlace a qué hora llega su pedido.
+**Las mejores rutas por camión para las distribuidoras que surten a la tiendita de la esquina, y el seguimiento de cada entrega hasta la puerta.**
 
-> **Estado (noviembre de 2026): fases 0 a 3 hechas, y la 4 y la 5 casi completas.** Se planifica el día
-> (pedidos, catálogos, optimización con Timefold, mapa, Gantt y PDF), el chofer ejecuta su ruta en la app aunque
-> pierda la señal, el despachador la sigue en vivo y la tienda recibe el aviso por WhatsApp o correo con su enlace de
-> seguimiento. A media jornada se reordena lo que falta o se reparten las paradas de un camión descompuesto; la
-> analítica aprende tiempos de servicio, tráfico y ubicaciones, y otros sistemas, como el punto de venta, se conectan
-> con API keys y webhooks. Está listo para producción: despliegue con vuelta atrás y respaldos cifrados,
-> observabilidad, [pruebas de carga](#resultados), benchmarks y una revisión de seguridad.
-> Lo que falta, incluidas las pruebas manuales, está en [Pendiente](#pendiente).
+SaaS multiempresa para distribuidoras de refrescos, pan, botanas, agua o lácteos: optimiza el reparto del día con
+Timefold, el chofer lo ejecuta en su teléfono aunque no tenga señal y la tienda sigue su pedido en vivo.
 
-## Qué hace
+[![CI](https://github.com/IrvinSegura/OptimizadorRutasReparto/actions/workflows/ci.yml/badge.svg)](https://github.com/IrvinSegura/OptimizadorRutasReparto/actions/workflows/ci.yml)
+[![Nightly](https://github.com/IrvinSegura/OptimizadorRutasReparto/actions/workflows/nightly.yml/badge.svg)](https://github.com/IrvinSegura/OptimizadorRutasReparto/actions/workflows/nightly.yml)
+![Java 25](https://img.shields.io/badge/Java-25-ED8B00?logo=openjdk&logoColor=white)
+![Spring Boot 4.1](https://img.shields.io/badge/Spring%20Boot-4.1-6DB33F?logo=springboot&logoColor=white)
+![Spring Modulith](https://img.shields.io/badge/Spring%20Modulith-2.1-6DB33F?logo=spring&logoColor=white)
+![Timefold](https://img.shields.io/badge/Timefold-2.7-1F6FEB)
+![PostgreSQL + PostGIS](https://img.shields.io/badge/PostgreSQL-17%20%2B%20PostGIS-4169E1?logo=postgresql&logoColor=white)
+![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?logo=typescript&logoColor=white)
+![MapLibre](https://img.shields.io/badge/MapLibre%20GL-6-396CB2?logo=maplibre&logoColor=white)
 
-| Capacidad | Detalle |
+[Funcionalidades](#funcionalidades) ·
+[Resultados](#resultados) ·
+[Inicio rápido](#inicio-rápido) ·
+[Arquitectura](#arquitectura) ·
+[Seguridad](#seguridad) ·
+[Pruebas](#pruebas) ·
+[Documentación](#documentación)
+
+</div>
+
+---
+
+## Tabla de contenido
+
+- [En pocas palabras](#en-pocas-palabras)
+- [Funcionalidades](#funcionalidades)
+  - [Planeación y optimización](#planeación-y-optimización)
+  - [Ajuste a mano y escenarios](#ajuste-a-mano-y-escenarios)
+  - [App del chofer](#app-del-chofer)
+  - [Monitoreo y re-optimización en vivo](#monitoreo-y-re-optimización-en-vivo)
+  - [La tienda](#la-tienda)
+  - [Aprendizaje y pronóstico](#aprendizaje-y-pronóstico)
+  - [Preventa](#preventa)
+  - [Analítica e integraciones](#analítica-e-integraciones)
+- [Resultados](#resultados)
+- [Stack tecnológico](#stack-tecnológico)
+- [Inicio rápido](#inicio-rápido)
+- [Arquitectura](#arquitectura)
+- [Decisiones técnicas](#decisiones-técnicas)
+- [Seguridad](#seguridad)
+- [Pruebas](#pruebas)
+- [Despliegue y operación](#despliegue-y-operación)
+- [Estructura del repositorio](#estructura-del-repositorio)
+- [Documentación](#documentación)
+
+## En pocas palabras
+
+| | |
 |---|---|
-| Pedidos | Captura, importación de CSV/Excel con vista previa y errores por fila, y API para ERP. Entregas, recolecciones y envases retornables |
-| Clientes | Ubicación geocodificada y revisable en el mapa, varias ventanas de horario por día, tiempo de servicio, notas de acceso y restricciones (refrigeración, vehículo chico) |
-| Flota | Depósitos, vehículos con capacidad en varias dimensiones (kg, m³, cajas, tarimas), habilidades, combustible con su consumo y almacén de regreso si termina el día en otro, choferes y vendedores con turnos, jornada máxima y ausencias |
-| Huella de carbono | CO₂ estimado de cada ruta y del plan, comparado entre escenarios, y el real de las rutas cerradas en la analítica |
-| **Optimización** | Timefold Solver resuelve el problema de rutas con capacidad y ventanas de horario. Optimización asíncrona con **progreso en vivo en el mapa**, perfiles de objetivos (menos vehículos, menos km, puntualidad, jornadas parejas, menos emisiones) y pedidos sin asignar cuando no caben |
-| Explicaciones | Por qué un pedido quedó sin asignar y qué regla rompe cada ruta, en lenguaje claro. **¿Dónde cabe?** sugiere las mejores posiciones para un pedido con su costo extra |
-| Edición manual | Arrastrar paradas entre rutas en el mapa o en el Gantt con recálculo instantáneo de horarios, costo y reglas; fijar paradas o rutas y re-optimizar el resto |
-| Escenarios | Copiar un plan y probar variantes ("¿y sin el camión 4?") y compararlas lado a lado |
-| Re-optimización en vivo | A media jornada inserta pedidos urgentes o reparte las paradas de un camión descompuesto, sin mover lo ya entregado, y propone el cambio como diferencia |
-| App del chofer | PWA instalable con PIN: ruta del día, manifiesto de carga, navegación con Google Maps o Waze, prueba de entrega (foto, firma, cantidades, envases, cobro), incidencias y corte de caja. **Funciona sin señal** y sincroniza sin duplicados |
-| Monitoreo | Camiones en vivo, avance de cada ruta, ETA recalculada, alertas de retraso y desvío, entregas fuera de geocerca, recorrido real contra planeado |
-| Cliente final | WhatsApp o correo con la ventana estimada y un enlace de seguimiento; el camión se ve solo cuando su parada es la siguiente. Calificación al recibir |
-| **Aprendizaje** | Tiempos de servicio reales por cliente, factores de tráfico por tipo de día y franja horaria (con el antes y el después de la ETA) y ubicaciones mal geocodificadas corregidas con las entregas reales; todo como sugerencia para aplicar o descartar |
-| Pronóstico de demanda | Qué tiendas piden mañana (o en la semana) y cuánto: costumbre por día de la semana, semanal o quincenal, y Croston para las que piden cada tantos días. Sale como pedido sugerido para crear o descartar, con su precisión de las últimas 4 semanas ([estudio](benchmarks/results/forecast.md)) |
-| **Preventa** | Cada tienda con su frecuencia de visita (semanal, quincenal o cada 4 semanas); Timefold le asigna vendedor y días con jornadas parejas y zonas compactas, sin mover lo que ya funciona. Las rutas del día se ordenan con el mismo motor y el vendedor levanta el pedido en la app, también sin señal; entra solo para la entrega del día siguiente |
-| Analítica | Entregas a tiempo, OTIF, precisión de ETA, fallos por motivo, costo por entrega, km planeados vs. reales, carga de los camiones y calificación, por día, chofer, cliente y zona de reparto; mapa de calor y exportación a Excel |
-| Integraciones | API keys con alcances, webhooks firmados con reintentos y conector con el [punto de venta](https://github.com/IrvinSegura/Sistema-de-Inventario-y-Facturacion_Back): cada venta con entrega se vuelve un pedido una sola vez |
+| **Problema** | El despachador arma las rutas a mano cada mañana: camiones que salen medio vacíos o se pasan de peso, tiendas que cierran antes de que llegue el pedido y nadie sabe dónde va el camión hasta que vuelve. |
+| **Solución** | Un optimizador que respeta capacidad, horarios de cada tienda y jornada de cada chofer y gasta lo menos posible en kilómetros y horas; una app que funciona sin señal y seguimiento en vivo para la oficina y para la tienda. |
+| **Para quién** | Distribuidoras con una o varias bodegas y su propia flota que surten tienditas, abarrotes y comercios con preventa o venta en ruta. |
+| **Cómo se usa** | Se cargan los pedidos (captura, CSV/Excel o API), se optimiza, se ajusta en el mapa y se publica. Cada chofer recibe su ruta en el teléfono y cada tienda su aviso por WhatsApp o correo. |
 
-## Arquitectura
+> [!TIP]
+> Todo corre en local **sin cuentas externas**: WhatsApp y el correo escriben en el log (`WHATSAPP_MODE=log`,
+> `EMAIL_MODE=log`), Garage hace de S3 y el motor de ruteo por defecto calcula en línea recta (`ROUTING_ENGINE=haversine`). `npm run seed` llena
+> una distribuidora de demostración en Monterrey para probarlo en minutos.
 
-Monolito modular (Spring Modulith) con arquitectura limpia dentro de cada módulo, más un motor de ruteo propio
-(OSRM o Valhalla) para los tiempos por calle.
+## Funcionalidades
 
-```mermaid
-flowchart LR
-    PANEL[Panel] -->|REST + SSE| API
-    PWA[App del chofer] -->|REST, cola offline| API
-    TRACK[Seguimiento] -->|REST + SSE| API
-    ERP[ERP / POS] <-->|API key / webhooks| API
-    subgraph API[Backend Spring Boot]
-        orders --> planning
-        planning --> dispatch
-        dispatch --> tracking
-        tracking --> notifications
-    end
-    API --> DB[(PostgreSQL + PostGIS)]
-    API --> OSRM[OSRM / Valhalla]
-    API --> S3[(Fotos y firmas)]
-    API --> WA[WhatsApp / correo]
-```
+### Planeación y optimización
 
-| Módulo | Responsabilidad |
-|---|---|
-| `identity` | Usuarios, roles, invitaciones y dispositivos de choferes |
-| `organizations` | Configuración operativa y costos de cada distribuidora |
-| `geo` | Geocodificación, zonas, matrices de tiempo y distancia, trazos |
-| `customers` | Tiendas, ubicaciones, ventanas de horario, restricciones |
-| `fleet` | Depósitos, vehículos, choferes, turnos y disponibilidad |
-| `orders` | Pedidos, importación y API para ERP |
-| `planning` | Escenarios, optimización, explicaciones, edición, publicación y re-optimización |
-| `dispatch` | Ejecución: rutas, paradas, prueba de entrega, cobros e incidencias |
-| `tracking` | GPS, ETA, retrasos y desvíos |
-| `notifications` | WhatsApp, correo, alertas y página de seguimiento |
-| `analytics` | KPIs, reportes, aprendizaje y pronóstico de demanda |
-| `sales` | Preventa: frecuencias de visita, territorio de vendedores, rutas del día y pedidos levantados |
-| `integrations` | API keys, webhooks y conector con el punto de venta |
+- **Pedidos** por captura, importación de CSV o Excel con vista previa y errores por fila, o API para el ERP; entregas,
+  recolecciones y envases retornables. Reimportar no duplica: la referencia de cada pedido lo identifica.
+- **Clientes** con ubicación geocodificada que se revisa en el mapa, varias ventanas de horario por día, tiempo de
+  servicio, notas de acceso y restricciones (refrigeración, solo vehículo chico).
+- **Flota** con almacenes, vehículos con capacidad en varias dimensiones (kg, m³, cajas, tarimas), habilidades,
+  combustible y almacén de regreso; choferes y vendedores con turnos, jornada máxima y ausencias.
+- **Optimización con Timefold Solver** del problema de rutas con capacidad y ventanas de horario, en segundo plano y
+  con el **avance en vivo en el mapa**. Perfiles de objetivos: menos vehículos, menos km, puntualidad, jornadas
+  parejas o menos emisiones. Lo que no cabe queda como pedido sin asignar, nunca como una ruta imposible.
+- **Explicaciones** en lenguaje claro: por qué un pedido quedó fuera y qué regla rompe cada ruta.
+- **Zonas restringidas** con polígono, tipos de vehículo que no entran y horario.
+- **Huella de carbono**: CO₂ estimado de cada ruta y del plan, comparado entre escenarios.
+- **Hoja de ruta y manifiesto de carga** en PDF, por camión o todas las rutas del día en un solo archivo.
 
-## Stack
+### Ajuste a mano y escenarios
 
-| Capa | Tecnología |
-|---|---|
-| Backend | Java 25, Spring Boot 4, Spring Modulith, JdbcClient, Flyway |
-| Optimización | Timefold Solver |
-| Datos | PostgreSQL 17 + PostGIS |
-| Ruteo | OSRM (por defecto) o Valhalla (camiones), datos de OpenStreetMap |
-| Archivos | S3 compatible: Garage en local, Object Storage de Oracle en producción |
-| Panel | React, TypeScript, Vite, TanStack Query y Table, MapLibre GL |
-| App del chofer | PWA con Workbox e IndexedDB |
-| Seguimiento | TypeScript sin framework |
-| Infraestructura | Docker Compose, GitHub Actions, Caddy, OpenTelemetry + Tempo, Prometheus y Grafana |
-| Pruebas | JUnit 5, ConstraintVerifier, Testcontainers, ArchUnit, Vitest, Playwright con axe, k6 y benchmarks Solomon y Gehring & Homberger |
+- Arrastrar paradas entre rutas en el mapa o en el Gantt con recálculo instantáneo de horarios, costo y reglas.
+- **¿Dónde cabe?** sugiere los mejores lugares para un pedido en cada camión, con su costo extra.
+- Fijar paradas o rutas completas y volver a optimizar solo el resto.
+- Copiar un plan, probar variantes («¿y sin el camión 4?») y compararlas lado a lado.
+- Si llegan pedidos después de crear el escenario, se ven los cambios y se actualiza conservando el plan.
 
-## Estructura del repositorio
+### App del chofer
 
-```
-backend/          API y optimizador (Java, Spring Boot)
-panel/            panel del despachador y administración (React)
-driver-app/       app del chofer (PWA y Android con Capacitor)
-tracking-page/    página pública de seguimiento y portal de la tienda
-shared/           código compartido por las tres apps web (tipos de la API, colores de marca y formatos)
-routing/          scripts para descargar, recortar y procesar el mapa de la región
-docker/           configuración de los servicios locales (Garage, PostgreSQL, observabilidad)
-deploy/           producción en la VM: Compose, Caddy, despliegue con vuelta atrás y respaldos cifrados
-tools/seed/       datos de demostración para probar el panel contra la API local (npm run seed)
-loadtest/         pruebas de carga con k6 contra un stack aislado
-e2e/              pruebas de punta a punta con Playwright de las tres apps juntas, contra ese stack
-benchmarks/       instancias, mejores resultados conocidos y resultados del optimizador
-security/         pruebas de seguridad dinámicas contra el entorno local
-```
+- PWA instalable (y APK para Android con Capacitor) que se activa con un enlace de un solo uso y se abre con PIN.
+- Ruta del día, manifiesto de carga y navegación con Google Maps o Waze.
+- Prueba de entrega con foto, firma, cantidades, envases y cobro; incidencias con conversación con la oficina y corte
+  de caja.
+- **Funciona sin señal**: todo entra a una cola local y se sincroniza al volver la conexión, sin duplicados.
+- Avisos push cuando la oficina cambia su ruta.
 
-## Cómo correrlo
+### Monitoreo y re-optimización en vivo
 
-Se necesita JDK 25 y Docker.
+- Camiones en el mapa en tiempo real, avance de cada ruta y ETA recalculada con cada posición.
+- Alertas de retraso, desvío, entrega fuera de geocerca y parada fallida; recorrido real contra el planeado.
+- **A media jornada**: reordenar lo que falta de una ruta, insertar un pedido urgente o repartir las paradas de un
+  camión descompuesto entre los demás, sin mover lo ya entregado. El cambio se propone como diferencia antes de
+  aplicarse.
 
-```bash
-cd backend
-./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
-```
+### La tienda
 
-El perfil `dev` levanta PostgreSQL + PostGIS con Docker Compose (puerto 5460, solo local), aplica las migraciones y
-publica la API en `http://localhost:8080` con su documentación en `/swagger-ui.html`. La configuración local se puede
-ajustar copiando [`.env.example`](.env.example) a `.env`.
+- Aviso por WhatsApp Business o correo con la ventana estimada y un enlace de seguimiento.
+- En la página de seguimiento el camión **solo aparece cuando su parada es la siguiente**; antes se ve la ETA.
+- Calificación al recibir, reportes a la oficina y baja de los avisos con un clic.
 
-Con la API arriba, el panel corre con Node 24. Las tres apps web son npm workspaces: un solo `npm install` en la
-raíz las instala todas con un único `package-lock.json`, y `npm run build` o `npm test` en la raíz corren las tres.
+### Aprendizaje y pronóstico
 
-```bash
-npm install
-npm run dev -w panel
-```
+- **Tiempos de servicio reales** por cliente, **factores de tráfico** por tipo de día y franja horaria y ubicaciones mal
+  geocodificadas corregidas con las entregas reales. Todo llega como sugerencia para aplicar o descartar.
+- **Pronóstico de demanda**: qué tiendas piden mañana (o en la semana) y cuánto, por costumbre del día de la semana,
+  semanal o quincenal, y Croston para las que piden cada tantos días. Sale como pedido sugerido con su confianza y la
+  precisión de las últimas 4 semanas.
 
-Queda en `http://localhost:5173` y le pasa `/api` a la API en el puerto 8080 (otra dirección con `API_URL`), así la
-cookie de sesión es del mismo origen. Para probarlo con datos, `npm run seed` (desde la raíz) crea una organización de
-demostración con un almacén en Apodaca, 6 camiones con chofer, 80 clientes en Monterrey y los pedidos de hoy y de
-mañana; la cuenta está en [`tools/seed/seed-demo.mjs`](tools/seed/seed-demo.mjs) y es solo para desarrollo local. Si la
-demo es de antes y sus choferes se llaman «Chofer 1» a «Chofer 6», `npm run seed:names` les pone nombre.
+### Preventa
 
-El perfil `dev` también levanta Garage, el almacenamiento S3 local de las fotos y firmas (puerto 3900, solo local).
-La app del chofer corre igual que el panel y queda en `http://localhost:5174`:
+- Cada tienda con su frecuencia de visita (semanal, quincenal o cada 4 semanas) y sus días permitidos.
+- Timefold asigna **vendedor y días** con jornadas parejas y zonas compactas, sin mover lo que ya funciona.
+- Las rutas del día de cada vendedor salen del mismo motor; el vendedor levanta el pedido en la app, también sin señal,
+  y entra solo para la entrega del día siguiente.
 
-```bash
-npm run dev -w driver-app
-```
+### Analítica e integraciones
 
-En **Flota** del panel, el botón de teléfonos de cada chofer genera el enlace de activación. Para abrirla en un
-teléfono real hace falta HTTPS.
-
-Las pruebas usan una base de datos real con Testcontainers, así que también necesitan Docker:
-
-```bash
-cd backend
-./mvnw verify
-```
-
-Para los tiempos por calle, se prepara una zona metropolitana con OSRM y se levanta el servicio (los datos son de
-© OpenStreetMap, con licencia ODbL):
-
-```bash
-routing/prepare-region.sh -100.65,25.45,-99.95,25.95
-```
-
-```bash
-docker compose --profile routing up -d osrm
-```
-
-### API de la fase 0
-
-| Endpoint | Para qué |
-|---|---|
-| `POST /api/v1/auth/register` | Crea la cuenta y su distribuidora, con quien registra como dueño |
-| `POST /api/v1/auth/login`, `/refresh`, `/logout` | Sesión con token de acceso de 15 min y token de renovación rotativo en cookie `HttpOnly` |
-| `POST /api/v1/auth/organization-switch` | Cambiar a otra distribuidora de la que se es miembro |
-| `GET /api/v1/organization`, `PUT /api/v1/organization/settings` | Configuración operativa: zona horaria, moneda, dimensiones de capacidad, costos, geocerca, reglas de entrega |
-| `GET /api/v1/organization/members`, `PUT .../{userId}/role`, `DELETE .../{userId}` | Equipo y roles: dueño, administrador, despachador y consulta |
-| `POST /api/v1/organization/invitations`, `POST /api/v1/invitations/acceptance` | Invitar por enlace y aceptar la invitación |
-
-### API de la fase 1
-
-Las cantidades (capacidad de vehículos, demanda de pedidos) van en unidades base de cada dimensión de capacidad de la
-organización y en su mismo orden: gramos, cm³ o piezas. El dinero va en centavos.
-
-| Endpoint | Para qué |
-|---|---|
-| `POST /api/v1/geo/geocode` | Buscar el punto de una dirección |
-| `GET/POST /api/v1/customers`, `GET/PUT/DELETE .../{id}`, `.../{id}/locations` | Clientes y sus ubicaciones con horario por día |
-| `POST /api/v1/customers/import?dryRun=` | Importar clientes desde CSV o Excel, todo o nada |
-| `GET /api/v1/customers/locations/review`, `PUT .../locations/{id}/point` | Revisar y colocar en el mapa los puntos dudosos |
-| `GET/POST /api/v1/depots`, `/vehicles`, `/drivers` y `PUT/DELETE .../{id}` | Almacenes, vehículos y choferes (administradores) |
-| `PUT /api/v1/drivers/{id}/shifts` | Turnos semanales de un chofer |
-| `GET/PUT /api/v1/availability/{fecha}` | Qué vehículos salen el día y con quién: lo guardado o la propuesta de los turnos |
-| `GET/POST /api/v1/orders`, `GET/PUT .../{id}` | Pedidos por fecha, estado o cliente; editar con `version` para no pisar cambios |
-| `POST /api/v1/orders/{id}/cancel`, `.../reschedule` | Cancelar o mover a otro día |
-| `POST /api/v1/orders/import?serviceDate=&dryRun=` | Importar pedidos desde CSV o Excel; la referencia evita duplicados al reimportar |
-| `GET /api/v1/plans?date=`, `POST /api/v1/plans`, `GET .../{id}` | Escenarios del día: foto de pedidos y vehículos, perfil de pesos y tiempo límite (5–600 s) |
-| `POST /api/v1/plans/{id}/solve`, `.../stop` | Optimizar en segundo plano (202) o detenerlo conservando el mejor plan |
-| `GET /api/v1/plans/{id}/events` | Avance de la optimización por server-sent events (`status` al conectar, luego `progress`) |
-| `GET /api/v1/plans/{id}/explanation`, `.../geometry` | Por qué quedó fuera cada pedido y qué reglas duras rompe el plan; trazo de cada ruta |
-| `POST /api/v1/plans/{id}/publish`, `.../unpublish`, `DELETE .../{id}` | Publicar el plan del día (pedidos a planificados), retirarlo o archivar el escenario |
-| `GET /api/v1/plans/{id}/routes/{vehicleId}/route-sheet.pdf`, `.../manifest.pdf` | Hoja de ruta y manifiesto de carga de un vehículo en PDF |
-| `GET /api/v1/plans/{id}/route-sheets.pdf` | Todas las rutas del día en un solo PDF para imprimir: hoja de ruta y manifiesto de cada una |
-| `GET /api/v1/plans/{id}/changes`, `POST .../refresh` | Pedidos nuevos o que ya no están desde la foto del escenario, y actualizarlo conservando el plan |
-| `GET /api/v1/plans/{id}/stops/{visitId}/placements`, `POST .../move`, `.../pin` | Ajuste a mano de un borrador: el mejor lugar en cada camión con su costo, mover la parada y fijarla o soltarla |
-| `POST /api/v1/plans/{id}/routes/{vehicleId}/lock` | Fijar o soltar una ruta completa antes de volver a optimizar |
-| `GET /api/v1/orders/{id}/insertion-options`, `POST .../add-to-route` | **Agregar a una ruta** publicada un pedido suelto sin mover lo ya visitado |
-
-Dentro de un plan, las horas van en segundos desde la medianoche local del día de servicio. Las optimizaciones corren
-en este proceso, una por organización a la vez: si la aplicación se reinicia a media optimización, el escenario se
-queda en `SOLVING` hasta que alguien lo detenga con `.../stop`. La base de datos impide tener dos planes publicados
-para el mismo día y almacén, y publicar falla si algún pedido se canceló o se movió a otro día después de crear el
-escenario. Un día se planea para todos los almacenes a la vez o almacén por almacén, sin mezclar: publicar un plan de
-todos los almacenes reemplaza los planes de cada uno (`PLAN_FOR_ALL_DEPOTS` impide publicar el de un almacén encima).
-Los pedidos no tienen almacén, así que un escenario de un almacén concreto incluye los pedidos del día que no lleva
-ya el plan publicado de otro almacén, y publicarlo falla con `ORDERS_ON_ANOTHER_PLAN` si otro almacén publicó
-después alguno de sus pedidos. Los PDF salen en el idioma de la organización (español si su `locale` es `es-*`, inglés si no).
-
-### API de la fase 2
-
-| Endpoint | Para qué |
-|---|---|
-| `POST /api/v1/drivers/{id}/devices/activation`, `GET .../devices`, `DELETE .../devices/{deviceId}` | Enlace de activación de un solo uso para el teléfono del chofer, sus teléfonos y revocar uno |
-| `POST /api/v1/auth/driver/activation`, `/auth/driver/login` | El teléfono elige su PIN con el enlace y después entra con él |
-| `GET /api/v1/driver/routes/today` | La ruta del día del chofer, con paradas, pedidos y ventanas |
-| `POST /api/v1/driver/actions:batch` | Hasta 100 acciones de la cola offline; cada una se aplica una vez por su UUID (`APPLIED`, `DUPLICATE`, `REJECTED`, `RETRY`) |
-| `PUT /api/v1/driver/files/{id}` | Subir una foto o firma con el id que eligió el teléfono; repetirlo no hace nada |
-| `POST /api/v1/driver/locations:batch` | Hasta 500 puntos GPS; responde cuántos se guardaron y si conviene marcar llegada |
-| `GET /api/v1/routes?date=`, `GET .../{id}` | Rutas del día con su avance, cobro y alertas; detalle con paradas y pedidos |
-| `POST /api/v1/stops/{id}/reassign`, `.../cancel` | Mover una parada pendiente a otra ruta o cancelarla |
-| `GET /api/v1/stops/{id}/proof`, `POST .../proof/review` | Prueba de entrega con enlaces firmados a fotos y firma; revisar una fuera de geocerca |
-| `GET /api/v1/incidents?date=&status=`, `POST .../{id}/resolve` | Incidencias del día y atenderlas |
-| `GET /api/v1/tracking/positions?date=`, `GET /api/v1/tracking/routes/{id}` | Última posición de cada camión; ETA, trazo planeado y recorrido real de una ruta |
-| `GET /api/v1/tracking/events?date=` | Cambios del día en vivo por server-sent events (`position`, `route`, `eta`) |
-| `GET/POST /api/v1/incidents/{id}/messages`, `GET /api/v1/driver/incidents`, `POST .../{id}/messages` | Conversación de cada incidencia entre la oficina y el chofer |
-| `GET/PUT/DELETE /api/v1/driver/push` | Suscribir el teléfono del chofer a los avisos de cambios en su ruta |
-
-### API de la fase 3
-
-| Endpoint | Para qué |
-|---|---|
-| `PUT/DELETE /api/v1/notifications/whatsapp` | Conectar o quitar el número de WhatsApp Business; los secretos nunca se leen de vuelta |
-| `GET/PUT /api/v1/notifications/settings` | Plantillas de cada tipo de aviso (WhatsApp y correo) y configuración del correo |
-| `GET /api/v1/notifications?date=`, `.../stops/{stopId}` | Avisos del día y lo que se le dijo a la tienda de una parada, con su calificación |
-| `GET/POST /api/v1/webhooks/whatsapp/{channelKey}` | Webhook firmado de Meta: marca los mensajes como entregados y leídos |
-| `GET /api/v1/public/track/{token}`, `.../events` | Página pública de seguimiento: ETA en vivo y el camión solo cuando su parada es la siguiente |
-| `POST /api/v1/public/track/{token}/rating`, `.../requests`, `.../unsubscribe` | Calificar una vez, reportar o avisar algo a la oficina y dejar de recibir avisos |
-| `GET /api/v1/ratings?date=` | Calificaciones del día |
-| `GET /api/v1/alerts`, `POST .../{id}/acknowledgement` | Alertas internas: retraso, desvío, entrega fuera de geocerca y parada fallida |
-| `GET /api/v1/customer-requests?from=&to=`, `POST .../{id}/reply` | Reportes de las tiendas (hasta 31 días) y responderlos por WhatsApp y correo |
-| `GET /api/v1/incident-threads?from=&to=` | Conversaciones con choferes de varios días, para la bandeja «Mensajes» |
-
-En local los dos canales escriben en el log (`WHATSAPP_MODE=log`, `EMAIL_MODE=log`).
-
-### API de la fase 4
-
-| Endpoint | Para qué |
-|---|---|
-| `GET/POST /api/v1/zones`, `PUT/DELETE .../{id}` | Zonas restringidas: polígono, tipos de vehículo que no entran y horario |
-| `GET /api/v1/routes/reoptimization` | Rutas sin terminar que mejoran al reordenar lo que falta, la de mayor ganancia primero |
-| `GET/POST /api/v1/routes/{id}/reoptimization` | Nuevo orden de lo que falta de una ruta como diferencia, y aplicarlo (`409 ROUTE_CHANGED` si cambió mientras se revisaba) |
-| `GET/POST /api/v1/routes/{id}/redistribution` | Repartir las paradas de un camión descompuesto entre las otras rutas del día |
-| `GET /api/v1/analytics/summary`, `/drivers`, `/customers`, `/heatmap` (`?from=&to=`) | Resultados de un periodo de hasta 93 días: resumen, choferes, clientes y mapa de calor |
-| `GET /api/v1/analytics/export.xlsx?from=&to=` | Los resultados en Excel, con cada parada |
-| `POST /api/v1/analytics/refresh?from=&to=` | Rehacer los hechos del periodo; normalmente se actualizan solos |
-| `GET /api/v1/analytics/suggestions/service-times`, `POST .../{locationId}/dismiss` | Tiempos de servicio aprendidos; se aplican con `PUT /api/v1/customers/locations/{id}/service-time` |
-
-### API de la fase 5
-
-| Endpoint | Para qué |
-|---|---|
-| `GET/POST /api/v1/integrations/api-keys`, `DELETE .../{id}` | API keys con alcances (`orders:read`, `orders:write`, `routes:read`) que se mandan en `X-Api-Key` |
-| `GET/POST /api/v1/integrations/webhooks`, `PUT/DELETE .../{id}` | Webhooks firmados con HMAC: `order.delivered`, `order.failed`, `route.started`, `route.completed`, `stop.running_late` |
-| `POST .../webhooks/{id}/secret`, `.../test` | Rotar el secreto y mandar un evento de prueba |
-| `GET .../webhooks/{id}/deliveries`, `POST .../deliveries/{deliveryId}/retry` | Historial de envíos de 30 días y reenviar uno |
-| `POST /api/v1/orders/pos-sales`, `.../pos-sales/{folio}/cancel` | Conector del punto de venta (API key `orders:write`): la venta con entrega se vuelve pedido una vez por folio, y se cancela si aún no sale |
-
-Los secretos se muestran una sola vez y los envíos fallidos se reintentan durante unas 21 h.
-
-### API de preventa y pronóstico
-
-| Endpoint | Para qué |
-|---|---|
-| `GET /api/v1/analytics/suggestions/demand?date=`, `POST .../{locationId}/dismiss?date=` | Pedidos que se esperan ese día (hasta 7 adelante) con su confianza, y la precisión reciente |
-| `GET /api/v1/sales/visit-plans`, `PUT/DELETE .../{locationId}`, `POST .../visit-plans:add-all` | Frecuencia, días permitidos y minutos por visita de cada tienda |
-| `POST /api/v1/sales/territories`, `GET .../{id}`, `POST .../{id}/apply` | Optimizar en segundo plano qué vendedor visita cada tienda y qué días, revisarlo y aplicarlo |
-| `GET /api/v1/sales/routes?date=`, `POST /api/v1/sales/routes:build?date=` | Rutas de los vendedores para un día (`409 SALES_DAY_STARTED` si ya registraron visitas) |
-| `GET /api/v1/driver/sales/today`, `POST /api/v1/driver/sales/actions:batch` | App del vendedor: sus tiendas con lo que suelen pedir, y pedidos o «no pidió» sin duplicados |
+- Entregas a tiempo, OTIF, precisión de la ETA, fallos por motivo, costo por entrega, km planeados contra reales,
+  carga de los camiones y calificación, por día, chofer, cliente y zona; mapa de calor y exportación a Excel.
+- **API keys** con alcances y **webhooks firmados** con HMAC y reintentos (`order.delivered`, `route.started`,
+  `stop.running_late`…).
+- Conector con el [punto de venta](https://github.com/IrvinSegura/Sistema-de-Inventario-y-Facturacion_Back): cada venta
+  con entrega se vuelve un pedido una sola vez.
 
 ## Resultados
 
@@ -295,9 +150,9 @@ Medido en noviembre de 2026; los detalles y cómo repetirlo están en cada enlac
 |---|---|
 | 200 choferes al ritmo real de la app y 10 despachadores en Monitoreo, 10 min | 0 % de errores, 1 000 entregas con foto y firma, p95 entre 6 y 43 ms por endpoint |
 | Los mismos choferes a 15× ese tráfico (305 peticiones/s) | 0 % de errores; registrar una entrega sube a p95 0.7 s |
-| 20 optimizaciones simultáneas de 300 pedidos y 15 camiones | Los 20 planes sin reglas rotas y con todo asignado; el panel sigue en p95 28 ms; con 4 a la vez, la última sale a los 2.5 min |
+| 20 optimizaciones simultáneas de 300 pedidos y 15 camiones | Los 20 planes sin reglas rotas y con todo asignado; el panel sigue en p95 28 ms |
 
-**Calidad del optimizador**, con las mismas reglas del producto contra la mejor solución conocida
+**Calidad del optimizador** con las mismas reglas del producto, contra la mejor solución publicada
 ([benchmarks](benchmarks/README.md)):
 
 | Conjunto | Tiempo | Factibles | Vehículos de más (promedio) | Distancia frente a la mejor |
@@ -305,69 +160,332 @@ Medido en noviembre de 2026; los detalles y cómo repetirlo están en cada enlac
 | [Solomon](benchmarks/results/solomon.md), 56 instancias de 100 clientes | 20 s | 56 / 56 | 1.6 | +10 a +19 % según la familia |
 | [Gehring & Homberger](benchmarks/results/homberger.md), 60 instancias de 200 clientes | 60 s | 60 / 60 | 4.4 | +28 % (R1) a +101 % (C2) |
 
-Siempre encuentra un plan que cumple todas las reglas, pero usa más camiones que lo mejor publicado, sobre todo en
-las familias agrupadas (C1, C2) con ventanas cerradas; el resto de la distancia viene de esos camiones de más.
+Siempre encuentra un plan que cumple todas las reglas; la distancia de más viene sobre todo de los camiones de más en
+las familias agrupadas (C1, C2) con ventanas cerradas. El perfil **Menos vehículos**
+([comparación](benchmarks/results/profiles.md)) baja los camiones de más de 2.3 a 1.6 en Solomon y de 4.5 a 3.1 en
+Gehring & Homberger, a cambio de cerca del doble de distancia: por eso es una elección del despachador y no la conducta
+por defecto.
 
-El perfil **Menos vehículos** cambia km por camiones: además de triplicar el costo fijo, premia vaciar las rutas cortas
-parada por parada. En una misma corrida de los dos perfiles ([comparación](benchmarks/results/profiles.md)) bajó los
-camiones de más de 2.3 a 1.6 en Solomon (iguala la mejor solución en 9 instancias en vez de 1) y de 4.5 a 3.1 en
-Gehring & Homberger, con todas las instancias factibles, a cambio de cerca del doble de distancia frente a la mejor.
-Con un tope para que no pesara más que los km ya no quitaba camiones, así que es una elección del despachador y no la
-conducta por defecto.
+| Estudio | Resultado |
+|---|---|
+| [Precisión de la ETA](benchmarks/results/eta.md) | Con horas pico, los factores de tráfico aprendidos bajan el error medio de la primera ETA de 40 a 17.5 min (−56 %); sin patrón que aprender no la empeoran |
+| [Pronóstico de demanda](benchmarks/results/forecast.md) | Con 80 % de tiendas que piden en días fijos acierta 86 % de lo que sugiere, cubre 91 % de lo pedido y el error de cantidad baja de 48 % (repetir la semana pasada) a 34 % |
+| [Territorio de preventa](benchmarks/results/territory.md) | De 150 a 800 tiendas: cada tienda queda a 0.55 km del centro de su día en vez de 1.31 km a mano, y la diferencia entre el día más cargado y el más ligero baja de unos 50 a 16–27 min |
+| Seguridad | 84 de 84 pruebas dinámicas pasan: tokens, aislamiento entre empresas, choferes, API keys, SSRF, entrada, cuentas, transporte y límites |
 
-**Precisión de la ETA** ([estudio](benchmarks/results/eta.md)), simulado con el mismo antes y después de la pantalla
-Resultados: con horas pico, los factores de tráfico aprendidos bajan el error medio de la primera ETA de 40 a 17.5 min
-(−56 %), y sin patrón que aprender no la empeoran. Falta repetirlo con operación real.
+Los tres estudios usan datos sintéticos; los escenarios y la forma de repetirlos están en cada enlace.
 
-**Pronóstico de demanda** ([estudio](benchmarks/results/forecast.md)), con tiendas sintéticas de 16 semanas: en una
-operación habitual (80 % pide en días fijos) acierta 86 % de lo que sugiere, cubre 91 % de lo pedido y el error de
-cantidad baja de 48 % (repetir la semana pasada) a 34 %; con tiendas quincenales, de 104 % a 40 %. Sin patrón no hay
-qué aprender y lo dice con confianza baja. Falta medirlo con pedidos reales.
+## Stack tecnológico
 
-**Territorio de preventa** ([estudio](benchmarks/results/territory.md)), con ciudades sintéticas de 150 a 800 tiendas
-y 3 a 10 vendedores, 30 s por corrida: frente a rebanar el mapa a mano, cada tienda queda en promedio a 0.55 km del
-centro de su día en vez de 1.31 km (0.86 en vez de 1.06 con 800 tiendas) y la diferencia entre el día más cargado y el
-más ligero de un vendedor baja de unos 50 a entre 16 y 27 min, siempre sin pasar el tope por día. Al agregar 10 % de
-tiendas cambia el vendedor o el día de 1 % a 14 % de las que ya tenían. En la ciudad grande, partir de cero en vez de
-del barrido dejaba los días más dispersos que a mano; por eso el primer territorio parte del barrido.
+| Capa | Tecnologías |
+|---|---|
+| Backend | Java 25, Spring Boot 4.1, Spring Modulith 2.1, `JdbcClient`, Flyway, Spring Security (JWT RS256) |
+| Optimización | Timefold Solver 2.7: rutas con capacidad y ventanas de horario, territorios de preventa |
+| Datos | PostgreSQL 17 + PostGIS 3.5, Row-Level Security forzado |
+| Ruteo | OSRM o Valhalla (costos de camión) con datos de OpenStreetMap; línea recta sin nada que levantar para desarrollar |
+| Archivos | S3 compatible: Garage en local, Object Storage de Oracle en producción, enlaces firmados |
+| Panel | React 19, TypeScript 7, Vite 8, TanStack Query y Table, MapLibre GL |
+| App del chofer | PWA con Workbox e IndexedDB, Android con Capacitor 8 |
+| Seguimiento | TypeScript sin framework |
+| Pruebas | JUnit 5, ConstraintVerifier, Testcontainers, ArchUnit, Spring Modulith tests, Vitest, Playwright con axe, k6, benchmarks Solomon y Gehring & Homberger |
+| Operación | Docker Compose, Caddy, GitHub Actions, OpenTelemetry + Tempo, Prometheus y Grafana, Oracle Cloud (arm64) |
 
-**Seguridad**: 84 de 84 pruebas dinámicas pasan (tokens, aislamiento entre
-empresas, choferes, API keys, SSRF, entrada, cuentas, transporte y límites). Se encontró y corrigió que el bloqueo de
-cuenta revelaba qué correos están registrados.
+## Inicio rápido
 
-## Pendiente
+**Requisitos:** JDK 25, Docker y Node 24.
 
-### Pruebas manuales
+```bash
+cp .env.example .env
+```
 
-- **Fase 1**: medir el día de 300 pedidos con OSRM. Hoy se midió con tiempos en línea recta.
-- **Fase 2**: probar la app del chofer en un teléfono real con modo avión.
-- **Fase 3**: probar con un número de WhatsApp real y plantillas aprobadas en Meta.
+Arranca el backend. El perfil `dev` levanta con Docker Compose PostgreSQL + PostGIS (puerto 5460) y Garage (puerto
+3900), ambos solo en localhost, aplica las migraciones y activa Swagger:
 
-### Para cerrar la fase 5
+```bash
+cd backend && ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
+```
 
-- Demo pública con datos sintéticos de una ciudad real, desplegada en la VM.
-- Que cualquiera lo levante completo con `docker compose up`: hoy Compose levanta la base, el almacenamiento y el
-  backend, pero el panel y las apps corren con `npm run dev`.
-- Decirle al despachador su lugar en la fila cuando varias empresas optimizan a la vez
-  ([resultados de carga](loadtest/results.md)).
+Las tres apps web son npm workspaces: un solo `npm install` en la raíz las instala todas. Cada una en su terminal:
 
-### Para cerrar la fase 4
+```bash
+npm install
+npm run dev -w panel
+```
 
-- Publicar el antes y el después de la ETA con los factores de tráfico, con datos de operación real (el cálculo ya
-  existe y está validado en simulación).
-- Factores de tráfico por zona de reparto.
-- Quitar camiones sin pagarlo en km: la regla de «Menos vehículos» solo lo logra pesando más que la distancia. Lo
-  siguiente sería una búsqueda en dos etapas (primero vaciar rutas, luego pulir km) dentro de la misma corrida.
+```bash
+npm run dev -w driver-app
+```
 
-### Preventa y pronóstico
+```bash
+npm run dev -w tracking-page
+```
 
-- Probar la app del vendedor en un teléfono real y medir el pronóstico con pedidos reales. Después, un modelo de
-  aprendizaje automático si le gana a los métodos actuales.
+Con la API arriba, llena una distribuidora de demostración: un almacén en Apodaca, 6 camiones con chofer, 80 clientes
+en Monterrey y los pedidos de hoy y de mañana. La cuenta está en [`tools/seed/seed-demo.mjs`](tools/seed/seed-demo.mjs)
+y es solo para desarrollo local.
+
+```bash
+npm run seed
+```
+
+| Servicio | URL |
+|---|---|
+| Panel del despachador | http://localhost:5173 |
+| App del chofer | http://localhost:5174 |
+| Página de seguimiento | http://localhost:5175 |
+| API y Swagger | http://localhost:8080/swagger-ui.html |
+
+Entra al panel con la cuenta de demostración, crea un escenario en **Planificación** y optimízalo. Para el chofer, en
+**Flota** el botón de teléfonos de cada chofer genera su enlace de activación.
+
+<details>
+<summary><b>Otras formas de ejecutarlo</b></summary>
+
+- **IntelliJ:** ▶ en `RoutePlannerApplication` con el perfil `dev`.
+- **Backend en contenedor:** `docker compose --profile app up -d --build`.
+- **Tiempos por calle con OSRM** (datos © OpenStreetMap, licencia ODbL): prepara la zona metropolitana y levanta el
+  servicio con `routing/prepare-region.sh -100.65,25.45,-99.95,25.95` y `docker compose --profile routing up -d osrm`.
+- **Valhalla en lugar de OSRM:** `docker compose --profile valhalla up -d` y `ROUTING_ENGINE=valhalla`.
+- **Observabilidad:** `docker compose --profile observability up -d` levanta Prometheus, Tempo y Grafana en
+  http://localhost:3000 (con `TRACING_ENABLED=true` la API manda sus trazas).
+- **La app del chofer en un teléfono real:** necesita HTTPS; `DRIVER_APP_HTTPS=1 npm run dev -w driver-app`.
+- **Nombres para la demo:** si los choferes se llaman «Chofer 1» a «Chofer 6», `npm run seed:names` les pone nombre.
+
+</details>
+
+> [!NOTE]
+> El panel le pasa `/api` a la API en el puerto 8080 (otra dirección con `API_URL`), así la cookie de sesión es del
+> mismo origen. La configuración local se ajusta en [`.env.example`](.env.example).
+
+## Arquitectura
+
+Monolito modular (**Spring Modulith**) con **arquitectura limpia** dentro de cada módulo, más un motor de ruteo propio
+(OSRM o Valhalla) para los tiempos por calle. Los módulos solo se hablan por su API pública y por eventos; las reglas
+se verifican en cada build (`ModularityTests`, `CleanArchitectureTests`). Dentro del backend, cada flecha va del
+módulo que usa al que es usado.
+
+```mermaid
+flowchart LR
+    PANEL[Panel] -->|REST + SSE| API
+    PWA[App del chofer] -->|REST, cola offline| API
+    TRACK[Seguimiento] -->|REST + SSE| API
+    ERP[ERP / punto de venta] <-->|API key / webhooks| API
+    subgraph API[Backend Spring Boot]
+        planning --> orders
+        dispatch --> planning
+        tracking --> dispatch
+        notifications --> tracking
+        sales --> orders
+        sales --> planning
+        analytics --> dispatch
+    end
+    API --> DB[(PostgreSQL + PostGIS + RLS)]
+    API --> OSRM[OSRM / Valhalla]
+    API --> S3[(Fotos y firmas en S3)]
+    API --> WA[WhatsApp / correo]
+```
+
+### Flujo de un día de reparto
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant D as Despachador (panel)
+    participant P as planning
+    participant T as Timefold
+    participant X as dispatch
+    participant C as Chofer (app)
+    participant S as Tienda
+    D->>P: Crea el escenario (foto de pedidos y vehículos)
+    D->>P: POST /solve
+    P->>T: Problema con la matriz de tiempos del motor de ruteo
+    T-->>D: Avance por SSE en el mapa
+    D->>P: Ajusta a mano y publica
+    P-->>X: Evento PlanPublished
+    X->>C: Ruta del día
+    X->>S: Aviso por WhatsApp o correo con su enlace
+    loop En cada parada, con o sin señal
+        C->>X: Lote de acciones (llegada, foto, firma, cobro)
+        X-->>S: ETA y estado en vivo
+    end
+```
+
+### Módulos
+
+| Módulo | Responsabilidad |
+|---|---|
+| `identity` | Usuarios, roles, invitaciones y dispositivos de los choferes |
+| `organizations` | Configuración operativa y costos de cada distribuidora |
+| `geo` | Geocodificación, zonas, matrices de tiempo y distancia, trazos |
+| `customers` | Tiendas, ubicaciones, ventanas de horario y restricciones |
+| `fleet` | Almacenes, vehículos, choferes, turnos y disponibilidad |
+| `orders` | Pedidos, importación y API para el ERP |
+| `planning` | Escenarios, optimización, explicaciones, edición, publicación y re-optimización |
+| `dispatch` | Ejecución: rutas, paradas, prueba de entrega, cobros e incidencias |
+| `tracking` | GPS, ETA, retrasos y desvíos |
+| `notifications` | WhatsApp, correo, push, alertas y página de seguimiento |
+| `analytics` | Indicadores, reportes, aprendizaje y pronóstico de demanda |
+| `sales` | Preventa: frecuencias de visita, territorio de vendedores, rutas del día y pedidos levantados |
+| `integrations` | API keys, webhooks y conector con el punto de venta |
+| `shared` | Tenancy, errores RFC 9457, rate limiting y correlation id |
+
+Cada módulo se organiza así:
+
+```
+<módulo>/                 API pública del módulo (interfaces, records y eventos que otros módulos pueden usar)
+  domain/                 reglas de negocio puras, sin Spring ni base de datos
+  application/            casos de uso y transacciones
+  infrastructure/         adaptadores: JDBC, OSRM, S3, WhatsApp, configuración
+  web/                    controladores REST
+```
+
+## Decisiones técnicas
+
+<details open>
+<summary><b>Timefold con reglas duras, medias y blandas</b></summary>
+
+Capacidad, ventanas de horario cerradas, jornada máxima y zonas restringidas son reglas duras: un plan que las rompe
+no se publica. Los pedidos sin asignar pesan como regla media: el solver prefiere dejar fuera un pedido antes que romper
+una regla, y ningún ahorro de kilómetros vale más que un pedido entregado. Km, horas, espera, puntualidad, jornadas
+parejas y emisiones son blandas y se pesan según el perfil. Las reglas tienen sus pruebas con `ConstraintVerifier`.
+</details>
+
+<details>
+<summary><b>Offline primero en la app del chofer</b></summary>
+
+Todo lo que hace el chofer entra a una cola en IndexedDB con un UUID elegido en el teléfono, y las fotos se suben con
+un id propio, así que reintentar nunca duplica. El servidor aplica cada lote en el orden en que el teléfono registró
+las acciones, con una sola hora de referencia por lote para que el orden no cambie mientras se ordena, y responde por
+acción (`APPLIED`, `DUPLICATE`, `REJECTED`, `RETRY`).
+</details>
+
+<details>
+<summary><b>Aislamiento entre empresas en la base de datos</b></summary>
+
+Cada tabla con datos de una distribuidora tiene Row-Level Security **forzado** y la API se conecta con un rol sin
+privilegios de dueño: un `WHERE` olvidado no puede leer datos de otra empresa. Las migraciones corren con el rol dueño
+y la aplicación con el restringido, también en las pruebas de integración.
+</details>
+
+<details>
+<summary><b>Ruteo propio con OSRM o Valhalla</b></summary>
+
+La matriz de tiempos de 300 pedidos son 90 000 pares: con una API comercial sería caro y lento. OSRM corre en la misma
+máquina con el mapa de la región, y Valhalla queda como alternativa cuando importan los costos de camión. Para
+desarrollar sin preparar el mapa, el motor por defecto calcula en línea recta con una velocidad media.
+</details>
+
+<details>
+<summary><b>Eventos entre módulos y dependencias en una sola dirección</b></summary>
+
+`planning` publica `PlanPublished` y `PlanWithdrawn` sin saber quién los escucha; `dispatch` los recibe y crea las
+rutas del día. Cuando `planning` necesita saber qué ya se entregó para re-optimizar, lo pide por la interfaz
+`ExecutionSnapshotProvider`, que `dispatch` implementa: la dependencia apunta de `dispatch` a `planning` y no hay
+ciclos.
+</details>
+
+<details>
+<summary><b>El optimizador se comparte sin acaparar la máquina</b></summary>
+
+Las optimizaciones corren en el proceso de la API, una por organización a la vez y con un tope para todas juntas
+(`PLANNER_BUSY` si está lleno). Con 20 optimizaciones simultáneas el panel sigue respondiendo en p95 28 ms. El de
+territorios responde `409 TERRITORY_SOLVER_BUSY` en lugar de encolar si otra empresa lo está usando.
+</details>
+
+<details>
+<summary><b>JdbcClient en lugar de JPA</b></summary>
+
+Las consultas importantes son geoespaciales (PostGIS) o de agregación para la analítica: SQL explícito con
+`JdbcClient` deja ver y medir cada consulta, sin carga perezosa ni consultas N+1 ocultas.
+</details>
+
+## Seguridad
+
+| Amenaza | Defensa |
+|---|---|
+| Fuga entre empresas | RLS forzado + rol sin privilegios de dueño + pruebas contra PostgreSQL real que atacan una empresa desde otra |
+| Robo de sesión del panel | Access token JWT RS256 de 15 min con el algoritmo fijo (se rechaza `none` o HS256). Refresh token rotativo en cookie `HttpOnly` con ruta limitada |
+| CSRF | Los endpoints con cookie exigen el header `X-CSRF-Protection`; CORS solo con los orígenes del panel |
+| Fuerza bruta | Bloqueo tras 5 contraseñas equivocadas y límite de 20 intentos por minuto por dirección (Bucket4j) |
+| Enumeración de cuentas | Un correo que no existe responde igual que uno bloqueado, también en tiempo |
+| Teléfono del chofer perdido | Enlace de activación de un solo uso, PIN con bloqueo tras intentos fallidos y revocación del teléfono desde el panel |
+| Contraseñas y PIN | BCrypt; máximo 72 bytes para que nada se ignore en silencio |
+| Fotos y firmas | En un bucket privado; solo se ven con enlaces firmados que caducan |
+| Integraciones | API keys con alcances en `X-Api-Key`, guardadas como hash. Webhooks firmados con HMAC en `X-Webhook-Signature`, a URLs públicas `https` (se rechazan IPs privadas: SSRF) |
+| Secretos guardados | Credenciales de WhatsApp y del correo y secretos de los webhooks cifrados con AES-GCM; son de solo escritura y nunca vuelven al panel |
+| Página pública de seguimiento | El token largo y aleatorio es la única credencial, y el camión solo se ve cuando la parada es la siguiente |
+| Exposición | CSP `default-src 'none'`, `X-Frame-Options: DENY`, `nosniff`, errores RFC 9457 sin stack traces, actuator en un puerto privado en producción |
+
+Las [pruebas dinámicas](security/checks.mjs) corren cada noche contra un stack aislado con los límites de producción.
+
+## Pruebas
+
+| Parte | Comando | Qué cubre |
+|---|---|---|
+| Backend | `cd backend && ./mvnw verify` | **288 pruebas**: reglas del optimizador con `ConstraintVerifier`, dominio, reglas de arquitectura y de módulos, e integración contra PostgreSQL + PostGIS real con Testcontainers y el rol restringido para ejercitar RLS |
+| Panel | `npm test -w panel` | **84 pruebas**: Gantt y arrastrar paradas, comparar escenarios, re-optimizar y repartir un camión, alertas, mensajes, eventos SSE, analítica, integraciones y preventa |
+| App del chofer | `npm test -w driver-app` | **44 pruebas**: cola offline y sincronización, mapa sin señal, PIN, cambios en la ruta, ETAs, manifiesto y preventa |
+| Seguimiento | `npm test -w tracking-page` | **21 pruebas**: cliente de la API, formatos y marca de cada distribuidora |
+| De punta a punta | `npm run e2e` | **Playwright con axe** contra el stack aislado: el despacho publica, el chofer activa su teléfono y entrega, y la tienda ve «Entregado»; cancelación en la calle; y revisiones de diseño (títulos aplastados, desplazamiento lateral) |
+| Carga | [`loadtest/`](loadtest/README.md) | k6 contra un stack aislado limitado a 4 CPU |
+| Seguridad | `node security/checks.mjs` | **84 pruebas dinámicas** contra el stack aislado |
+| Optimizador | [`benchmarks/`](benchmarks/README.md) | Solomon y Gehring & Homberger contra la mejor solución publicada |
+
+`npm test` en la raíz corre las tres apps web juntas.
+
+La CI corre en GitHub Actions:
+
+| Workflow | Cuándo | Qué hace |
+|---|---|---|
+| `ci.yml` | Push a `main` y cada pull request | Backend, las tres apps web, pruebas de punta a punta, scripts e imágenes de Docker |
+| `nightly.yml` | Cada noche | Pruebas de seguridad dinámicas y una prueba de carga corta contra `main` |
+| `benchmarks.yml` | Cada semana | El optimizador contra Solomon, para notar si una regla empeora las rutas |
+| `release.yml` | Con cada tag `v*` | Imágenes arm64 y amd64 a GHCR y despliegue a la VM con vuelta atrás |
+| `android.yml` | A mano o al cambiar la app del chofer | APK de la app del chofer |
+
+## Despliegue y operación
+
+- **Infraestructura:** una VM de Oracle Cloud (Ampere A1, arm64) con Docker Compose y Caddy con TLS automático para el
+  panel, la app del chofer y la página de seguimiento, cada uno en su subdominio.
+- **Despliegue continuo:** un tag de versión construye las imágenes y las despliega por SSH; migra, corre una prueba
+  de humo y vuelve solo a la versión anterior si falla.
+- **Respaldos:** cifrados con `age`, con una prueba mensual de restauración en una base aparte.
+- **Monitoreo:** métricas de Prometheus, trazas OpenTelemetry en Tempo, tableros y alertas en Grafana.
+
+Todo el detalle está en [deploy/README.md](deploy/README.md).
+
+## Estructura del repositorio
+
+```
+backend/        API y optimizador (Java, Spring Boot, Spring Modulith, Timefold)
+panel/          panel del despachador y administración (React)
+driver-app/     app del chofer (PWA y Android con Capacitor)
+tracking-page/  página pública de seguimiento y portal de la tienda
+shared/         código compartido por las tres apps web (tipos de la API, colores de marca y formatos)
+routing/        scripts para descargar, recortar y procesar el mapa de la región
+docker/         configuración de los servicios locales (PostgreSQL, Garage, observabilidad)
+deploy/         producción en la VM: Compose, Caddy, despliegue con vuelta atrás y respaldos cifrados
+docs/           mapa de la API
+tools/seed/     datos de demostración para el entorno local (npm run seed)
+loadtest/       pruebas de carga con k6 contra un stack aislado
+e2e/            pruebas de punta a punta con Playwright de las tres apps juntas
+benchmarks/     instancias, mejores resultados conocidos y resultados del optimizador
+security/       pruebas de seguridad dinámicas contra el entorno local
+```
 
 ## Documentación
 
 | Documento | Contenido |
 |---|---|
+| [API](docs/api.md) | Los endpoints por área y las reglas que no se ven en el contrato |
 | [Despliegue](deploy/README.md) | Preparar la VM, desplegar, volver atrás, respaldar y restaurar |
 | [Pruebas de carga](loadtest/README.md) | Qué simula cada prueba de k6 y cómo correrla; [resultados](loadtest/results.md) |
 | [Benchmarks](benchmarks/README.md) | Solomon y Gehring & Homberger contra los mejores resultados conocidos |
+
+La documentación interactiva de la API está en Swagger (`/swagger-ui.html` con el perfil `dev`).
+
+---
+
+<div align="center">
+<sub>Hecho por <a href="https://github.com/IrvinSegura">Irvin Segura</a>.</sub>
+</div>
