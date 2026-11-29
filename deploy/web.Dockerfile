@@ -18,7 +18,7 @@ ARG DRIVER_APP_URL
 ENV VITE_DRIVER_APP_URL=$DRIVER_APP_URL
 RUN npm run build
 
-FROM caddy:2.10.0-alpine
+FROM caddy:2.11.9-alpine
 COPY deploy/Caddyfile /etc/caddy/Caddyfile
 COPY --from=build /workspace/panel/dist /srv/panel
 COPY --from=build /workspace/tracking-page/dist /srv/tracking-page
