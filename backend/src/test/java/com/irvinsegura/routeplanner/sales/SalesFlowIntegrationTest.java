@@ -123,9 +123,6 @@ class SalesFlowIntegrationTest {
                 .andExpect(status().isAccepted())
                 .andExpect(jsonPath("$.plan.status").value("SOLVING"))
                 .andReturn().getResponse().getContentAsString(), "$.plan.id");
-        api.postJsonAs(dispatcher, "/api/v1/sales/territories", "{\"maxVisitsPerDay\":10,\"timeLimitSeconds\":5}")
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.code").value("TERRITORY_SOLVING"));
         awaitSolved(territory);
         api.getAs(dispatcher, "/api/v1/sales/territories/" + territory)
                 .andExpect(jsonPath("$.stores").value(4))
@@ -215,6 +212,25 @@ class SalesFlowIntegrationTest {
         api.postJsonAs(dispatcher, "/api/v1/sales/routes:build?date=" + today, "{}")
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("SALES_DAY_STARTED"));
+    }
+
+    @Test
+    void aSecondTerritoryWaitsForTheOneBeingDrawn() throws Exception {
+        // Six days to choose from for every store: the optimizer has moves to try and runs for seconds, not the
+        // milliseconds of a territory with one choice, so the second request always arrives while it solves
+        api.postJsonAs(dispatcher, "/api/v1/sales/visit-plans:add-all",
+                        "{\"frequency\":\"WEEKLY\",\"visitsPerWeek\":1,\"visitMinutes\":15}")
+                .andExpect(jsonPath("$.added").value(4));
+        String territory = JsonPath.read(api.postJsonAs(dispatcher, "/api/v1/sales/territories",
+                        "{\"maxVisitsPerDay\":10,\"timeLimitSeconds\":5}")
+                .andExpect(status().isAccepted())
+                .andExpect(jsonPath("$.plan.status").value("SOLVING"))
+                .andReturn().getResponse().getContentAsString(), "$.plan.id");
+
+        api.postJsonAs(dispatcher, "/api/v1/sales/territories", "{\"maxVisitsPerDay\":10,\"timeLimitSeconds\":5}")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("TERRITORY_SOLVING"));
+        awaitSolved(territory);
     }
 
     @Test

@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Mi ruta</string>
+    <string name="title_activity_main">Mi ruta</string>
+    <string name="package_name">com.irvinsegura.routeplanner.driver</string>
+    <string name="custom_url_scheme">com.irvinsegura.routeplanner.driver</string>
+    <!-- The channel of the notification shown while the route's GPS runs in the background -->
+    <string name="capacitor_background_geolocation_notification_channel_name">Ruta en curso</string>
+</resources>

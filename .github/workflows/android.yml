@@ -1,0 +1,78 @@
+name: android
+
+# Builds the installed driver app (Capacitor, driver-app/android) into a debug APK to install on the drivers' phones,
+# with no Android Studio on anyone's computer: the runner already has the Android SDK. Runs by hand (Actions › android
+# › Run workflow) and when the driver app changes on main. The APK is in the run's artifacts (driver-app-apk).
+# The same APK works with any server: the app talks to the server of the activation link the driver pastes. The
+# optional repository variable DRIVER_APP_API_URL is only for a driver who pastes the code alone.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - driver-app/**
+      - shared/**
+      - package-lock.json
+      - .github/workflows/android.yml
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: driver-app
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      # Capacitor 8's Android build needs Java 21
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+
+      # One lockfile at the root for the three apps (npm workspaces); installs only this app's packages
+      - run: npm ci --workspace driver-app
+        working-directory: .
+
+      # The screens, built in android mode (it refuses an address that is not https), copied into the Android project
+      - name: Build the screens
+        env:
+          VITE_API_URL: ${{ vars.DRIVER_APP_API_URL }}
+        run: npm run android:sync
+
+      # Each runner makes up its own debug key, and Android only installs an update signed with the same key as the
+      # app already there: without this secret every new APK needs uninstalling the old one first, which loses the
+      # phone's activation and anything still waiting to be sent (see docs/frontends.md for how to make the key)
+      - name: Fixed signing key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_DEBUG_KEYSTORE }}
+        run: |
+          if [ -n "$KEYSTORE" ]; then
+            mkdir -p ~/.android
+            printf '%s' "$KEYSTORE" | base64 -d > ~/.android/debug.keystore
+          else
+            echo "::warning::No ANDROID_DEBUG_KEYSTORE secret: this APK will not install over a previous one"
+          fi
+
+      - name: Build the APK
+        working-directory: driver-app/android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: driver-app-apk
+          path: driver-app/android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14

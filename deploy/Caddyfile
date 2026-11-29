@@ -1,0 +1,83 @@
+# Three sites on one VM, each with its own certificate from Let's Encrypt. The API is reached under each site's own
+# origin (the refresh cookie is SameSite=Strict), and each site passes on only the part of the API it needs.
+{
+	email {$ACME_EMAIL}
+}
+
+(security_headers) {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options DENY
+		Permissions-Policy "camera=(self), geolocation=(self), microphone=()"
+		# Report-only first: the browser console lists what it would block (map tiles, photos from storage) without
+		# blocking it. Once a release shows none, rename it to Content-Security-Policy to enforce it
+		Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://tiles.openfreemap.org; worker-src 'self' blob:; child-src blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		-Server
+	}
+	# Spring reads a JSON body whole: nothing larger than the biggest import (11 MB) gets through to it
+	request_body {
+		max_size 12MB
+	}
+}
+
+(single_page_app) {
+	# Hashed bundles never change; everything else (index.html, service workers, manifest) is checked on every load
+	# so a deploy reaches everyone
+	@assets path /assets/*
+	header @assets Cache-Control "public, max-age=31536000, immutable"
+	@fresh not path /assets/*
+	header @fresh Cache-Control "no-cache"
+	try_files {path} /index.html
+	file_server
+}
+
+# Panel for the office: the whole API except the actuator, which lives on its own private port
+{$PANEL_HOST} {
+	import security_headers
+	encode zstd gzip
+	handle /api/* {
+		reverse_proxy backend:8080
+	}
+	handle {
+		root * /srv/panel
+		import single_page_app
+	}
+}
+
+# Driver app (PWA): the API too, since drivers sign in and sync through it
+{$DRIVER_HOST} {
+	import security_headers
+	encode zstd gzip
+	handle /api/* {
+		reverse_proxy backend:8080
+	}
+	handle {
+		root * /srv/driver-app
+		import single_page_app
+	}
+}
+
+# Customers' tracking page and Meta's webhook: only the public endpoints
+{$TRACKING_HOST} {
+	import security_headers
+	encode zstd gzip
+	handle /api/v1/public/* {
+		reverse_proxy backend:8080
+	}
+	handle /api/v1/webhooks/* {
+		# Providers' webhooks carry a few kilobytes; anyone can reach this path
+		request_body {
+			max_size 1MB
+		}
+		reverse_proxy backend:8080
+	}
+	handle /api/* {
+		respond 404
+	}
+	handle {
+		root * /srv/tracking-page
+		import single_page_app
+	}
+}

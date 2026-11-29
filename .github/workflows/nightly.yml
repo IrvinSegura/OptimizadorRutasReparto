@@ -1,0 +1,97 @@
+name: nightly
+
+# Checks too slow for every push, run each night against the isolated load-test stack (loadtest/compose.yml) built
+# from main: the dynamic security checks and a short load test. Before this they were run by hand and their results
+# stopped meaning anything after the next change. "Run workflow" in the Actions tab starts them at any time.
+on:
+  schedule:
+    # 03:00 in Monterrey
+    - cron: "0 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+
+      # As in production: rate limits on and webhooks barred from private networks
+      - name: Start the stack
+        run: sh loadtest/run.sh up
+        env:
+          LOADTEST_RATE_LIMIT: "true"
+          LOADTEST_PRIVATE_WEBHOOKS: "false"
+
+      # Forged tokens, data of another organization, SSRF, brute force, CORS, headers...; exits 1 on any failure
+      - name: Security checks
+        run: node security/checks.mjs | tee security-checks.txt
+
+      - name: Backend logs
+        if: failure()
+        run: docker compose -p route-planner-loadtest -f docker-compose.yml -f loadtest/compose.yml logs backend > backend.log
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: security-checks
+          path: |
+            security-checks.txt
+            backend.log
+          if-no-files-found: ignore
+
+      - name: Stop the stack
+        if: always()
+        run: sh loadtest/run.sh down
+
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Start the stack
+        run: sh loadtest/run.sh up
+
+      # A short day at the real pace: 2 organizations, 40 drivers, 3 minutes. k6 fails the job when a threshold breaks
+      # (failed requests, rejected actions or the p95 of any endpoint); the full test stays in loadtest/README.md
+      - name: Drivers
+        run: sh loadtest/run.sh drivers
+        env:
+          ORGS: "2"
+          DRIVERS_PER_ORG: "20"
+          DURATION: 3m
+
+      # Five optimizations at the same moment while the panel keeps asking for orders
+      - name: Optimizations
+        run: sh loadtest/run.sh optimizations
+        env:
+          ORGS: "5"
+          ORDERS: "150"
+          TRUCKS: "8"
+          TIME_LIMIT: "15"
+          OFFICE_DURATION: 1m
+
+      - name: Backend logs
+        if: failure()
+        run: docker compose -p route-planner-loadtest -f docker-compose.yml -f loadtest/compose.yml logs backend > backend.log
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: load-results
+          path: |
+            loadtest/results/*.json
+            backend.log
+          if-no-files-found: ignore
+
+      - name: Stop the stack
+        if: always()
+        run: sh loadtest/run.sh down

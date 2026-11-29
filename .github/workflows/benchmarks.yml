@@ -1,0 +1,43 @@
+name: benchmarks
+
+# The solver against the Solomon instances once a week, so a change that makes routes worse shows up within days and
+# not when a customer notices. The results stay as an artifact to compare with benchmarks/results.
+on:
+  schedule:
+    # Sundays at 04:00 in Monterrey
+    - cron: "0 10 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  solomon:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+
+      - name: Download the instances
+        working-directory: benchmarks/solomon
+        run: sh download.sh
+
+      # One clustered and one random family (21 instances) at 30 s each: about 15 minutes on a hosted runner
+      - name: Run the benchmark
+        run: ./mvnw -B test -Pbenchmark -Dtest=VrptwBenchmarkTest -Dbenchmark.seconds=30 -Dbenchmark.instances=C1,R1
+
+      - name: Upload the results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: solomon-results
+          path: benchmarks/results

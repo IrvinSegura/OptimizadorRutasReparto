@@ -99,6 +99,14 @@ public class TerritoryService {
         }
         UUID organizationId = TenantContext.requireOrganizationId();
         UUID planId = Ids.newId();
+        // Checked before the shared optimizer: an organization whose own territory is being drawn is told so, not
+        // that the optimizer is busy with "another" plan
+        transactions.executeWithoutResult(status -> {
+            settleStale();
+            if (territories.anySolving()) {
+                throw new SalesConflictException("TERRITORY_SOLVING", "A territory is already being drawn");
+            }
+        });
         // The optimizer is shared by every organization: one that is busy says so instead of queueing a plan that
         // would run out its time waiting
         if (!reserveSolver(planId)) {
@@ -108,13 +116,7 @@ public class TerritoryService {
         Problem problem;
         TerritoryPlan plan;
         try {
-            problem = transactions.execute(status -> {
-                settleStale();
-                if (territories.anySolving()) {
-                    throw new SalesConflictException("TERRITORY_SOLVING", "A territory is already being drawn");
-                }
-                return problem(maxVisitsPerDay);
-            });
+            problem = transactions.execute(status -> problem(maxVisitsPerDay));
             plan = new TerritoryPlan(planId, Status.SOLVING, maxVisitsPerDay, timeLimitSeconds, null, null, null,
                     by, clock.instant(), null, null);
             transactions.executeWithoutResult(status -> territories.create(plan));

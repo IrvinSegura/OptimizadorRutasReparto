@@ -1,0 +1,211 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # The release runs the whole suite on the tag before it builds anything
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+
+      # Unit, architecture (module boundaries, clean architecture) and integration tests, including tenant isolation
+      # with row-level security; Testcontainers uses the runner's preinstalled Docker
+      - name: Build and test
+        run: ./mvnw -B verify
+
+      - name: Upload module documentation
+        if: success()
+        uses: actions/upload-artifact@v7
+        with:
+          name: spring-modulith-docs
+          path: backend/target/spring-modulith-docs
+
+  panel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: panel
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      # One lockfile at the root for the three apps (npm workspaces); installs only this app's packages
+      - run: npm ci --workspace panel
+        working-directory: .
+
+      # Type check and production bundle, then the unit tests (SSE parser, formats, Gantt and map helpers)
+      - name: Build
+        run: npm run build
+
+      - name: Test
+        run: npm test
+
+  tracking-page:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: tracking-page
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      # One lockfile at the root for the three apps (npm workspaces); installs only this app's packages
+      - run: npm ci --workspace tracking-page
+        working-directory: .
+
+      # Type check and production bundle, then the unit tests (status phases, times in the organization's zone)
+      - name: Build
+        run: npm run build
+
+      - name: Test
+        run: npm test
+
+  driver-app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: driver-app
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      # One lockfile at the root for the three apps (npm workspaces); installs only this app's packages
+      - run: npm ci --workspace driver-app
+        working-directory: .
+
+      # Type check and the PWA bundle, then the unit tests (offline queue, sync, ETAs, map cache)
+      - name: Build
+        run: npm run build
+
+      - name: Test
+        run: npm test
+
+  # The three apps together against the backend built from this commit, on the isolated load-test stack: the demo
+  # seeds, then the flows in e2e/ (plan and publish, activate the driver's phone and deliver, follow and cancel a
+  # delivery as the customer), with phone-size screenshots, layout checks and an accessibility audit
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - run: npm ci
+
+      - name: Start the stack
+        run: sh loadtest/run.sh up
+
+      # npm run seed and seed:day on an empty database, seed:day twice, as a developer runs them
+      - name: Seeds
+        run: npm run seed:smoke
+        env:
+          API_URL: http://localhost:8090
+
+      - name: Browser
+        run: npx playwright install --with-deps chromium
+        working-directory: e2e
+
+      - name: End-to-end
+        run: npm test
+        working-directory: e2e
+
+      - name: Backend logs
+        if: failure()
+        run: docker compose -p route-planner-loadtest -f docker-compose.yml -f loadtest/compose.yml logs backend > backend.log
+
+      # The report holds every phone-size screenshot and the accessibility findings, failed or not
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: e2e-report
+          path: |
+            e2e/playwright-report
+            e2e/test-results
+            backend.log
+          if-no-files-found: ignore
+
+      - name: Stop the stack
+        if: always()
+        run: sh loadtest/run.sh down
+
+  scripts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      # Syntax and common mistakes in the shell scripts that run in containers and on the server
+      - name: ShellCheck
+        run: shellcheck routing/*.sh docker/postgres/init/*.sh benchmarks/*/*.sh deploy/scripts/*.sh
+      - name: Compose files
+        run: |
+          docker compose --profile routing --profile valhalla --profile observability --profile app config --quiet
+          cp deploy/.env.example deploy/.env
+          APP_VERSION=ci GHCR_OWNER=ci docker compose -f deploy/docker-compose.yml --profile routing \
+            --profile observability config --quiet
+      - name: Alert rules
+        run: |
+          docker run --rm --entrypoint promtool -v "$PWD/docker/observability:/cfg:ro" prom/prometheus:v3.5.0 \
+            check rules /cfg/alerts.yml
+      - name: Caddyfile
+        run: |
+          docker run --rm -e ACME_EMAIL=ci@example.com -e PANEL_HOST=panel.example.com \
+            -e DRIVER_HOST=chofer.example.com -e TRACKING_HOST=seguimiento.example.com \
+            -v "$PWD/deploy/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2.10.0-alpine \
+            caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+
+  backend-image:
+    runs-on: ubuntu-latest
+    needs: backend
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build image
+        run: docker build -t route-planner:ci backend
+
+  web-image:
+    runs-on: ubuntu-latest
+    needs: [panel, tracking-page, driver-app]
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build image
+        run: docker build -f deploy/web.Dockerfile --build-arg DRIVER_APP_URL=https://chofer.example.com -t route-planner-web:ci .
