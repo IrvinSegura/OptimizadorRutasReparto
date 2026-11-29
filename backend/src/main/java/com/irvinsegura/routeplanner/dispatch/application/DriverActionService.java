@@ -187,9 +187,12 @@ public class DriverActionService {
                 batch.stream().map(DriverAction::clientActionId).toList()));
         ActionResult[] results = new ActionResult[batch.size()];
         Set<UUID> seen = new HashSet<>();
+        // One "now" for the whole batch: reading the clock inside the comparator gave actions without a device time
+        // a different time on each comparison, so a START_BREAK could sort before the START_ROUTE sent ahead of it
+        Instant now = clock.instant();
+        List<Instant> times = batch.stream().map(action -> effectiveTime(action.deviceTime(), now)).toList();
         List<Integer> order = IntStream.range(0, batch.size()).boxed()
-                .sorted(Comparator.comparing((Integer i) -> effectiveTime(batch.get(i).deviceTime()))
-                        .thenComparing(Comparator.naturalOrder()))
+                .sorted(Comparator.comparing(times::get).thenComparing(Comparator.naturalOrder()))
                 .toList();
         for (int index : order) {
             DriverAction action = batch.get(index);
@@ -272,7 +275,10 @@ public class DriverActionService {
     }
 
     private Instant effectiveTime(Instant deviceTime) {
-        Instant now = clock.instant();
+        return effectiveTime(deviceTime, clock.instant());
+    }
+
+    private static Instant effectiveTime(Instant deviceTime, Instant now) {
         if (deviceTime == null || deviceTime.isAfter(now) || deviceTime.isBefore(now.minus(OLDEST_DEVICE_TIME))) {
             return now;
         }
