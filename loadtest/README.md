@@ -3,7 +3,8 @@
 Scripts de k6 que usan la API como la usan las apps, contra un stack propio: `loadtest/compose.yml` agrega al archivo
 de compose de desarrollo un proyecto aparte (`route-planner-loadtest`) con su propia base de datos y almacenamiento, y
 el backend construido desde este checkout con **4 CPUs y 6 GB**, el tamaño de la VM de producción (Oracle Ampere A1).
-La base de datos corre al lado sin límite. Los tiempos de viaje son líneas rectas (sin OSRM), así que lo que se mide es
+Si Docker tiene menos de 4 CPUs (los runners de GitHub tienen 2), el backend usa todos los que haya; la variable
+`LOADTEST_BACKEND_CPUS` fija otro límite. La base de datos corre al lado sin límite. Los tiempos de viaje son líneas rectas (sin OSRM), así que lo que se mide es
 el optimizador y la API. Resultados: [results.md](results.md).
 
 ```sh

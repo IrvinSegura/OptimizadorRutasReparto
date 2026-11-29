@@ -11,8 +11,9 @@ services:
       - "127.0.0.1:3910:3900"
 
   backend:
-    # The size of the production VM (Oracle Ampere A1: 4 OCPU); the database runs beside it without a limit
-    cpus: 4
+    # The size of the production VM (Oracle Ampere A1: 4 OCPU); the database runs beside it without a limit.
+    # loadtest/run.sh lowers it to what Docker has when that is less (GitHub's runners have 2)
+    cpus: ${LOADTEST_BACKEND_CPUS:-4}
     mem_limit: 6g
     environment:
       # Every request comes from k6's single address: the per-IP limits on sign-in would throttle the setup, not the
