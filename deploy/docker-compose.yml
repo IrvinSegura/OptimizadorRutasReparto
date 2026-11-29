@@ -1,0 +1,124 @@
+# Production on the VM: Caddy (TLS and the three web apps), the backend, PostgreSQL with PostGIS and, with profiles,
+# OSRM and the observability stack. Images come from GHCR, tagged by version; scripts/deploy.sh switches them.
+#   cd deploy && cp .env.example .env   (fill it in, chmod 600)
+#   scripts/deploy.sh v1.2.0
+name: route-planner-prod
+
+services:
+  db:
+    image: postgis/postgis:17-3.5
+    environment:
+      POSTGRES_DB: routeplanner
+      POSTGRES_USER: ${DB_OWNER_USER}
+      POSTGRES_PASSWORD: ${DB_OWNER_PASSWORD}
+      DB_APP_USER: ${DB_APP_USER}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ../docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d routeplanner"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+    # No published port: only the backend reaches it, over the compose network
+
+  backend:
+    image: ghcr.io/${GHCR_OWNER}/route-planner-backend:${APP_VERSION:?set APP_VERSION or use scripts/deploy.sh}
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:postgresql://db:5432/routeplanner
+      JWT_PRIVATE_KEY_LOCATION: file:/run/secrets/jwt-private.pem
+      JWT_PUBLIC_KEY_LOCATION: file:/run/secrets/jwt-public.pem
+      CORS_ALLOWED_ORIGINS: https://${PANEL_HOST},https://${DRIVER_HOST}
+      PANEL_URL: https://${PANEL_HOST}
+      TRACKING_PAGE_URL: https://${TRACKING_HOST}/s/
+      PUBLIC_API_URL: https://${TRACKING_HOST}
+      OSRM_URL: http://osrm:5000
+      OTEL_TRACES_ENDPOINT: http://tempo:4318/v1/traces
+    volumes:
+      - ./secrets:/run/secrets:ro
+    healthcheck:
+      # The JRE image has no curl: bash's /dev/tcp is enough to ask the private actuator port
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8081 && printf 'GET /actuator/health/readiness HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+      interval: 10s
+      timeout: 5s
+      start_period: 90s
+      retries: 6
+    restart: unless-stopped
+
+  web:
+    image: ghcr.io/${GHCR_OWNER}/route-planner-web:${APP_VERSION:?set APP_VERSION or use scripts/deploy.sh}
+    depends_on: [backend]
+    environment:
+      ACME_EMAIL: ${ACME_EMAIL}
+      PANEL_HOST: ${PANEL_HOST}
+      DRIVER_HOST: ${DRIVER_HOST}
+      TRACKING_HOST: ${TRACKING_HOST}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - caddy-data:/data
+      - caddy-config:/config
+    restart: unless-stopped
+
+  osrm:
+    profiles: [routing]
+    image: ghcr.io/project-osrm/osrm-backend:v6.0.0
+    command: ["osrm-routed", "--algorithm", "mld", "--max-table-size", "10000", "/data/region.osrm"]
+    volumes:
+      - ../routing/data:/data:ro
+    restart: unless-stopped
+
+  prometheus:
+    profiles: [observability]
+    image: prom/prometheus:v3.5.0
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=30d"]
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ../docker/observability/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus-data:/prometheus
+    restart: unless-stopped
+
+  tempo:
+    profiles: [observability]
+    image: grafana/tempo:2.8.1
+    command: ["-config.file=/etc/tempo.yml"]
+    user: "0"
+    volumes:
+      - ../docker/observability/tempo.yml:/etc/tempo.yml:ro
+      - tempo-data:/var/tempo
+    restart: unless-stopped
+
+  grafana:
+    profiles: [observability]
+    image: grafana/grafana:12.1.0
+    depends_on: [prometheus, tempo]
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    volumes:
+      - ../docker/observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ../docker/observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      # Only from the VM itself: reach it with an SSH tunnel (ssh -L 3000:localhost:3000 vm)
+      - "127.0.0.1:3000:3000"
+    restart: unless-stopped
+
+volumes:
+  db-data:
+  caddy-data:
+  caddy-config:
+  prometheus-data:
+  tempo-data:
+  grafana-data:
