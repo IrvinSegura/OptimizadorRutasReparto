@@ -107,7 +107,7 @@ services:
 
   tempo:
     profiles: [observability]
-    image: grafana/tempo:2.8.1
+    image: grafana/tempo:3.1.1
     labels:
       org.springframework.boot.ignore: "true"
     command: ["-config.file=/etc/tempo.yml"]
