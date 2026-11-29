@@ -35,7 +35,7 @@ services:
   storage:
     # S3-compatible object storage (Garage) for delivery photos, signatures and imports. Single node: it lays out its
     # own cluster and creates the bucket and the access key below on first start
-    image: dxflrs/garage:v2.5.0
+    image: dxflrs/garage:v2.6.0
     command: ["/garage", "server", "--single-node", "--default-bucket"]
     labels:
       org.springframework.boot.ignore: "true"
