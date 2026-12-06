@@ -9,7 +9,7 @@ name: route-planner
 services:
   db:
     # PostgreSQL with PostGIS, the same image the integration tests use
-    image: postgis/postgis:17-3.5
+    image: postgis/postgis:18-3.6
     labels:
       # The backend started from the IDE runs `docker compose up` itself (application-dev.yml) but keeps its own
       # datasource: Boot's automatic connection would use POSTGRES_USER, the owner, which bypasses row-level security
