@@ -91,7 +91,7 @@ services:
   # (the API needs TRACING_ENABLED=true to send traces)
   prometheus:
     profiles: [observability]
-    image: prom/prometheus:v3.5.0
+    image: prom/prometheus:v3.16.0
     labels:
       org.springframework.boot.ignore: "true"
     command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=15d"]
