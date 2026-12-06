@@ -6,7 +6,7 @@ name: route-planner-prod
 
 services:
   db:
-    image: postgis/postgis:17-3.5
+    image: postgis/postgis:18-3.6
     environment:
       POSTGRES_DB: routeplanner
       POSTGRES_USER: ${DB_OWNER_USER}
