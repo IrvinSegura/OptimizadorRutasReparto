@@ -6,7 +6,7 @@ name: route-planner-prod
 
 services:
   db:
-    image: postgis/postgis:17-3.5
+    image: postgis/postgis:18-3.7
     environment:
       POSTGRES_DB: routeplanner
       POSTGRES_USER: ${DB_OWNER_USER}
@@ -14,7 +14,9 @@ services:
       DB_APP_USER: ${DB_APP_USER}
       DB_APP_PASSWORD: ${DB_APP_PASSWORD}
     volumes:
-      - db-data:/var/lib/postgresql/data
+      # PostgreSQL 18 keeps its data in a versioned folder under /var/lib/postgresql. A volume of its own leaves the
+      # PostgreSQL 17 one untouched until its data is restored here (deploy/README.md, before the release)
+      - db-data-18:/var/lib/postgresql
       - ../docker/postgres/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d routeplanner"]
@@ -99,7 +101,7 @@ services:
 
   grafana:
     profiles: [observability]
-    image: grafana/grafana:12.1.0
+    image: grafana/grafana:13.4.0
     depends_on: [prometheus, tempo]
     environment:
       GF_SECURITY_ADMIN_USER: admin
@@ -116,7 +118,7 @@ services:
     restart: unless-stopped
 
 volumes:
-  db-data:
+  db-data-18:
   caddy-data:
   caddy-config:
   prometheus-data:

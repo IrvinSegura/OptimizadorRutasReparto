@@ -29,7 +29,7 @@ class ActuatorAccessIntegrationTest {
     // A real port starts Tomcat, and with it the database, before TestcontainersConfiguration's registrar runs, so
     // this test registers its database the earlier way
     private static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer(
-            DockerImageName.parse("postgis/postgis:17-3.5").asCompatibleSubstituteFor("postgres"))
+            DockerImageName.parse("postgis/postgis:18-3.7").asCompatibleSubstituteFor("postgres"))
             .withInitScript("db/create-app-role.sql");
 
     static {

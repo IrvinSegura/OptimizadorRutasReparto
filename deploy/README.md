@@ -56,3 +56,19 @@ Internet ─▶ Caddy :443 ─┬─ panel.<dominio>         panel + /api
 Las migraciones corren cuando arranca el backend nuevo, así que cada migración debe dejar funcionando la versión
 anterior (agregar columnas y tablas; borrarlas una versión después). Eso es lo que hace seguro el rollback automático;
 cuando una versión rompe esa regla, hay que restaurar el respaldo que `deploy.sh` tomó antes del cambio.
+
+## Pasar de PostgreSQL 17 a 18
+
+PostgreSQL 18 no lee los archivos de la 17, así que usa un volumen nuevo (`db-data-18`) y arranca vacío; el de la 17
+(`db-data`) queda intacto. Los datos pasan con un respaldo, en la VM y **antes de publicar el tag** de esa versión:
+publicarlo sin esto desplegaría el backend sobre una base vacía.
+
+1. `scripts/backup.sh`, con la 17 todavía corriendo.
+2. `git -C /opt/route-planner fetch && git -C /opt/route-planner checkout <commit con PostgreSQL 18>`, y
+   `docker compose up -d --wait db`: arranca la 18, vacía, con el usuario de la aplicación.
+3. `scripts/restore.sh backups/<respaldo del paso 1>.dump.age backup.key --replace`.
+4. Publicar el tag: el job de release despliega sobre la base ya restaurada.
+
+Para volver a la 17: `git checkout <tag anterior>` y `scripts/rollback.sh <tag anterior>`, que vuelve a leer
+`db-data` (lo escrito en la 18 se pierde). Unos días después, sin rollback a la vista:
+`docker volume rm route-planner-prod_db-data`.

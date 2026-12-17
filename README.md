@@ -234,7 +234,7 @@ Los tres estudios usan datos sintéticos; los escenarios y la forma de repetirlo
 |---|---|
 | Backend | Java 25, Spring Boot 4.1, Spring Modulith 2.1, `JdbcClient`, Flyway, Spring Security (JWT RS256) |
 | Optimización | Timefold Solver 2.7: rutas con capacidad y ventanas de horario, territorios de preventa |
-| Datos | PostgreSQL 17 + PostGIS 3.5, Row-Level Security forzado |
+| Datos | PostgreSQL 18 + PostGIS 3.7, Row-Level Security forzado |
 | Ruteo | OSRM o Valhalla (costos de camión) con datos de OpenStreetMap; línea recta sin nada que levantar para desarrollar |
 | Archivos | S3 compatible: Garage en local, Object Storage de Oracle en producción, enlaces firmados |
 | Panel | React 19, TypeScript 7, Vite 8, TanStack Query y Table, MapLibre GL |

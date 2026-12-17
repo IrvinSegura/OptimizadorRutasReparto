@@ -19,7 +19,7 @@ public class TestcontainersConfiguration {
 
     @Bean
     PostgreSQLContainer postgresContainer() {
-        return new PostgreSQLContainer(DockerImageName.parse("postgis/postgis:17-3.5")
+        return new PostgreSQLContainer(DockerImageName.parse("postgis/postgis:18-3.7")
                 .asCompatibleSubstituteFor("postgres"))
                 .withInitScript("db/create-app-role.sql");
     }

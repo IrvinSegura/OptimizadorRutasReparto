@@ -9,7 +9,7 @@ name: route-planner
 services:
   db:
     # PostgreSQL with PostGIS, the same image the integration tests use
-    image: postgis/postgis:17-3.5
+    image: postgis/postgis:18-3.7
     labels:
       # The backend started from the IDE runs `docker compose up` itself (application-dev.yml) but keeps its own
       # datasource: Boot's automatic connection would use POSTGRES_USER, the owner, which bypasses row-level security
@@ -24,7 +24,9 @@ services:
       # Only reachable from this machine. 5460 so it can run next to other local PostgreSQL instances
       - "127.0.0.1:5460:5432"
     volumes:
-      - db-data:/var/lib/postgresql/data
+      # PostgreSQL 18 keeps its data in a versioned folder under /var/lib/postgresql. A volume of its own leaves the
+      # PostgreSQL 17 one untouched until its data is restored here (deploy/README.md)
+      - db-data-18:/var/lib/postgresql
       - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d routeplanner"]
@@ -122,7 +124,7 @@ services:
 
   grafana:
     profiles: [observability]
-    image: grafana/grafana:12.1.0
+    image: grafana/grafana:13.4.0
     labels:
       org.springframework.boot.ignore: "true"
     depends_on: [prometheus, tempo]
@@ -167,7 +169,7 @@ services:
       - "127.0.0.1:8080:8080"
 
 volumes:
-  db-data:
+  db-data-18:
   storage-data:
   prometheus-data:
   tempo-data:
