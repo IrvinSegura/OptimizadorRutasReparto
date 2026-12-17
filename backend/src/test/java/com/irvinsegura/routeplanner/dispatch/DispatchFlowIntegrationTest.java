@@ -22,6 +22,7 @@ import com.irvinsegura.routeplanner.support.WebhookReceiver;
 import com.irvinsegura.routeplanner.support.WebhookReceiver.Received;
 import com.irvinsegura.routeplanner.tracking.application.TrackingMaintenanceService;
 import com.jayway.jsonpath.JsonPath;
+import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -37,8 +38,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
+import org.springframework.context.annotation.Primary;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
@@ -56,6 +60,7 @@ import org.springframework.test.web.servlet.ResultActions;
 @Import(TestcontainersConfiguration.class)
 class DispatchFlowIntegrationTest {
 
+    private static final ZoneId ZONE = ZoneId.of("America/Mexico_City");
     private static final String ALL_WEEK = "{'MONDAY':{'starts':'00:00','ends':'23:59'},"
             + "'TUESDAY':{'starts':'00:00','ends':'23:59'},'WEDNESDAY':{'starts':'00:00','ends':'23:59'},"
             + "'THURSDAY':{'starts':'00:00','ends':'23:59'},'FRIDAY':{'starts':'00:00','ends':'23:59'},"
@@ -67,6 +72,9 @@ class DispatchFlowIntegrationTest {
 
     @Autowired
     private TrackingMaintenanceService maintenance;
+
+    @Autowired
+    private Clock clock;
 
     private ApiClient api;
     private WebhookReceiver receiver;
@@ -81,7 +89,7 @@ class DispatchFlowIntegrationTest {
         receiver = new WebhookReceiver();
         owner = api.newOperator("Distribuidora Norte");
         dispatcher = api.newMember(owner, "DISPATCHER");
-        today = LocalDate.now(ZoneId.of("America/Mexico_City"));
+        today = LocalDate.now(clock.withZone(ZONE));
 
         String depotId = id(api.postJsonAs(owner, "/api/v1/depots", json(
                         "{'name':'CEDIS Apodaca','address':'Carretera Miguel Alemán km 20','latitude':25.7781,"
@@ -119,6 +127,21 @@ class DispatchFlowIntegrationTest {
     @AfterEach
     void tearDown() {
         receiver.close();
+    }
+
+    /**
+     * The application's clock starts at 09:00 of today in Mexico City and then runs as usual. On the wall clock, a run
+     * late in the evening found the drivers' shifts nearly over, so no stop fit anywhere and the flows failed.
+     */
+    @TestConfiguration(proxyBeanMethods = false)
+    static class MorningClock {
+
+        @Bean
+        @Primary
+        Clock morningClock() {
+            Instant nineToday = LocalDate.now(ZONE).atTime(9, 0).atZone(ZONE).toInstant();
+            return Clock.offset(Clock.systemUTC(), Duration.between(Instant.now(), nineToday));
+        }
     }
 
     @Test
@@ -180,7 +203,7 @@ class DispatchFlowIntegrationTest {
         upload(driver, signature, JPEG).andExpect(status().isNoContent());
         upload(driver, UUID.randomUUID(), "not an image".getBytes()).andExpect(status().isUnprocessableEntity());
 
-        Instant started = Instant.now().minus(5, ChronoUnit.MINUTES).truncatedTo(ChronoUnit.SECONDS);
+        Instant started = clock.instant().minus(5, ChronoUnit.MINUTES).truncatedTo(ChronoUnit.SECONDS);
         double[] firstPoint = point(day, 0);
         String orders = String.join(",", firstOrders.stream()
                 .map(order -> json("{'orderId':'%s','outcome':'DELIVERED'}", order)).toList());
@@ -201,7 +224,7 @@ class DispatchFlowIntegrationTest {
                 Duration.ofSeconds(10));
         assertThat((String) JsonPath.read(leaving.body(), "$.data.routeId")).isEqualTo(routeId);
         assertThat((String) JsonPath.read(leaving.body(), "$.data.driverName")).isEqualTo("Juan Pérez");
-        leaving.assertSignedWith(webhookSecret);
+        leaving.assertSignedWith(webhookSecret, clock);
         for (String orderId : firstOrders) {
             Received delivered = receiver.await(post -> post.body().contains(orderId), Duration.ofSeconds(10));
             assertThat(delivered.header("X-Webhook-Event")).isEqualTo("order.delivered");
@@ -251,7 +274,7 @@ class DispatchFlowIntegrationTest {
 
         // The truck stands at the next customer for over a minute: the phone is told to offer "I arrived"
         double[] next = point(day, 1);
-        Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+        Instant now = clock.instant().truncatedTo(ChronoUnit.SECONDS);
         StringBuilder points = new StringBuilder();
         for (int seconds : new int[] {80, 50, 20, 5}) {
             if (!points.isEmpty()) {
@@ -535,7 +558,7 @@ class DispatchFlowIntegrationTest {
         // The route has not left: it goes from its depot no earlier than now, whatever its planned start
         List<String> arrivals = JsonPath.read(proposal, "$.stops[*].currentArrival");
         assertThat(arrivals).allSatisfy(arrival -> assertThat(java.time.Instant.parse(arrival))
-                .isAfter(java.time.Instant.now().minusSeconds(60)));
+                .isAfter(clock.instant().minusSeconds(60)));
         List<Integer> currentPositions = JsonPath.read(proposal, "$.stops[*].currentPosition");
         assertThat(currentPositions).containsExactlyInAnyOrderElementsOf(
                 java.util.stream.IntStream.rangeClosed(1, stopIds.size()).boxed().toList());

@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
@@ -30,10 +31,16 @@ public final class WebhookReceiver implements AutoCloseable {
 
         /** What a receiver does: recompute the signature over the timestamp it was sent with, and check it is fresh. */
         public void assertSignedWith(String secret) {
+            assertSignedWith(secret, Clock.systemUTC());
+        }
+
+        /** The same, with freshness read on the application's clock when a test moves it. */
+        public void assertSignedWith(String secret, Clock clock) {
             String signature = header("X-Webhook-Signature");
             assertThat(signature).matches("t=\\d+,v1=[0-9a-f]{64}");
             long seconds = Long.parseLong(signature.substring(2, signature.indexOf(',')));
-            assertThat(Instant.ofEpochSecond(seconds)).isBetween(Instant.now().minusSeconds(60), Instant.now());
+            Instant now = clock.instant();
+            assertThat(Instant.ofEpochSecond(seconds)).isBetween(now.minusSeconds(60), now);
             assertThat(signature).isEqualTo(Webhooks.signature(secret, Instant.ofEpochSecond(seconds), body));
         }
     }
