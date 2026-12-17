@@ -104,7 +104,8 @@ services:
     image: grafana/grafana:13.4.0
     depends_on: [prometheus, tempo]
     # Refuses to start without an admin password, rather than with Grafana's default one. Checked here and not with
-    # ${VAR:?}, which would make every compose command fail on a VM that never runs this profile.
+    # ${VAR:?}, which would make every compose command fail on a VM that never runs this profile. Grafana applies the
+    # password only when it creates its data volume; deploy/README.md says how to set it on an existing one.
     entrypoint:
       - sh
       - -c
