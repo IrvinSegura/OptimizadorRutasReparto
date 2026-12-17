@@ -103,6 +103,12 @@ services:
     profiles: [observability]
     image: grafana/grafana:13.4.0
     depends_on: [prometheus, tempo]
+    # Refuses to start without an admin password, rather than with Grafana's default one. Checked here and not with
+    # ${VAR:?}, which would make every compose command fail on a VM that never runs this profile.
+    entrypoint:
+      - sh
+      - -c
+      - '[ -n "$$GF_SECURITY_ADMIN_PASSWORD" ] || { echo "Set GRAFANA_ADMIN_PASSWORD in deploy/.env" >&2; exit 1; }; exec /run.sh'
     environment:
       GF_SECURITY_ADMIN_USER: admin
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-}

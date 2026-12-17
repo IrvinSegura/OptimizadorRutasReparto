@@ -51,7 +51,7 @@ Internet ─▶ Caddy :443 ─┬─ panel.<dominio>         panel + /api
 | Respaldar ahora | `scripts/backup.sh` |
 | Prueba mensual de restauración | `scripts/restore.sh backups/<archivo>.dump.age backup.key`: restaura en una base de prueba y la borra |
 | Restaurar de verdad | `scripts/restore.sh backups/<archivo>.dump.age backup.key --replace` |
-| Métricas y trazas | `docker compose --profile observability up -d`, después `ssh -L 3000:localhost:3000 vm` y Grafana en <http://localhost:3000> |
+| Métricas y trazas | Con `GRAFANA_ADMIN_PASSWORD` en `.env` (sin ella Grafana no arranca), `docker compose --profile observability up -d`, después `ssh -L 3000:localhost:3000 vm` y Grafana en <http://localhost:3000> |
 
 Las migraciones corren cuando arranca el backend nuevo, así que cada migración debe dejar funcionando la versión
 anterior (agregar columnas y tablas; borrarlas una versión después). Eso es lo que hace seguro el rollback automático;
