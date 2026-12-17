@@ -13,6 +13,8 @@ android {
     defaultConfig {
         applicationId "com.irvinsegura.routeplanner.driver"
         minSdkVersion rootProject.ext.minSdkVersion
+        // Explicit, so the app never falls back to an older target that would allow cleartext HTTP
+        targetSdk = rootProject.ext.targetSdkVersion
         versionCode 1
         versionName "1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
