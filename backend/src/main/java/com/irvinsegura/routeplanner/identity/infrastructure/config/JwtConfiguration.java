@@ -11,6 +11,7 @@ import java.security.KeyPairGenerator;
 import java.security.NoSuchAlgorithmException;
 import java.security.interfaces.RSAPrivateKey;
 import java.security.interfaces.RSAPublicKey;
+import java.time.Clock;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Bean;
@@ -21,6 +22,8 @@ import org.springframework.security.converter.RsaKeyConverters;
 import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.JwtIssuerValidator;
+import org.springframework.security.oauth2.jwt.JwtTimestampValidator;
 import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
@@ -66,13 +69,16 @@ class JwtConfiguration {
     }
 
     @Bean
-    JwtDecoder jwtDecoder(KeyPair jwtSigningKeyPair, IdentityProperties properties) {
+    JwtDecoder jwtDecoder(KeyPair jwtSigningKeyPair, IdentityProperties properties, Clock clock) {
         // Pinned to RS256: a token claiming another algorithm (e.g. "none" or HS256) is rejected
         NimbusJwtDecoder decoder = NimbusJwtDecoder.withPublicKey((RSAPublicKey) jwtSigningKeyPair.getPublic())
                 .signatureAlgorithm(SignatureAlgorithm.RS256)
                 .build();
-        // Checks expiry, not-before and that this application issued it
-        decoder.setJwtValidator(JwtValidators.createDefaultWithIssuer(properties.jwt().issuer()));
+        // Checks expiry, not-before and that this application issued it. Expiry is read on the clock that set it
+        JwtTimestampValidator timestamps = new JwtTimestampValidator();
+        timestamps.setClock(clock);
+        decoder.setJwtValidator(JwtValidators.createDefaultWithValidators(
+                timestamps, new JwtIssuerValidator(properties.jwt().issuer())));
         return decoder;
     }
 
